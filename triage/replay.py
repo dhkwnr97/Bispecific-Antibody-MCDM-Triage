@@ -1,0 +1,136 @@
+"""An ordered historical replay. One immutable transaction per delivery."""
+
+import csv
+import hashlib
+import io
+import json
+import sqlite3
+from collections import Counter
+from contextlib import closing
+
+from .decision import FIELDS, IDS, evaluate, parse
+from .io import dump, save
+
+
+def prepare(root, rows):
+    if set(parse(rows)) != set(IDS):
+        raise ValueError("Incomplete panel")
+    by_id = {r["id"]: r for r in rows}
+    ordered = [by_id[k] for k in IDS]
+    inbox = root / "inbox"
+    inbox.mkdir(parents=True, exist_ok=False)
+    # Simulated QC incident, followed by the original data and an exact resend.
+    invalid = [{**ordered[9], "ce_monomer_pct": "101"}]
+    batches = [
+        ordered[:4],
+        ordered[4:9],
+        invalid,
+        ordered[9:11],
+        ordered[9:11],
+        ordered[11:],
+    ]
+    for i, rows_i in enumerate(batches, 1):
+        save(inbox / f"{i:02d}.csv", rows_i)
+    with closing(sqlite3.connect(root / "ledger.sqlite")) as db, db:
+        db.execute(
+            "create table events (seq integer primary key, digest text not null, event text not null)"
+        )
+        db.execute(
+            "create table records (id text primary key, seq integer not null, payload text not null)"
+        )
+
+
+def history(root):
+    with closing(sqlite3.connect(root / "ledger.sqlite")) as db:
+        return [
+            json.loads(x[0])
+            for x in db.execute("select event from events order by seq")
+        ]
+
+
+def ingest(root, seq):
+    if seq not in range(1, 7):
+        raise ValueError("batch index")
+    payload = (root / "inbox" / f"{seq:02d}.csv").read_bytes()
+    digest = hashlib.sha256(payload).hexdigest()
+    with closing(sqlite3.connect(root / "ledger.sqlite", timeout=30)) as db, db:
+        db.execute("begin immediate")
+        previous = db.execute(
+            "select digest,event from events where seq=?", (seq,)
+        ).fetchone()
+        if previous:
+            if previous[0] != digest:
+                raise ValueError("Previously processed input changed")
+            return json.loads(previous[1])
+        if seq != db.execute("select count(*)+1 from events").fetchone()[0]:
+            raise ValueError("Out of order")
+        active = {
+            k: json.loads(v) for k, v in db.execute("select id,payload from records")
+        }
+        reason = ""
+        try:
+            table = csv.DictReader(
+                io.StringIO(payload.decode("utf-8-sig")), strict=True
+            )
+            if table.fieldnames != FIELDS:
+                raise ValueError("header")
+            new = list(table)
+            if not new:
+                raise ValueError("empty")
+            parse(new)
+            if any(r["id"] in active and active[r["id"]] != r for r in new):
+                raise ValueError("conflicting record")
+            inserts = [r for r in new if r["id"] not in active]
+        except (ValueError, csv.Error) as exc:
+            reason = (
+                str(exc)
+                if str(exc) in ("header", "empty", "conflicting record")
+                else "schema or range"
+            )
+            status = "quarantined"
+        else:
+            status = "accepted" if inserts else "duplicate"
+            for r in inserts:
+                active[r["id"]] = r
+                db.execute(
+                    "insert into records values(?,?,?)", (r["id"], seq, json.dumps(r))
+                )
+        event = dict(
+            batch=seq,
+            status=status,
+            reason=reason,
+            sha256=digest,
+            active=len(active),
+            simulated=True,
+            selected=evaluate(active.values())["selected"],
+            relative=evaluate(active.values(), "relative")["selected"],
+        )
+        db.execute("insert into events values(?,?,?)", (seq, digest, json.dumps(event)))
+        return event
+
+
+def advance(root):
+    i = len(history(root)) + 1
+    return ingest(root, i) if i <= 6 else None
+
+
+def finish(root):
+    events = [ingest(root, k) for k in range(1, 7)]
+    counts = dict(Counter(e["status"] for e in events))
+    if [e["status"] for e in events] != [
+        "accepted",
+        "accepted",
+        "quarantined",
+        "accepted",
+        "duplicate",
+        "accepted",
+    ] or events[-1]["active"] != 14:
+        raise ValueError("unexpected replay outcome")
+    result = dict(
+        counts=counts,
+        active=events[-1]["active"],
+        selected=events[-1]["selected"],
+        relative=events[-1]["relative"],
+    )
+    dump(root / "timeline.json", events)
+    return result

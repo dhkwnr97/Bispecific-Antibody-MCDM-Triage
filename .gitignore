@@ -1,0 +1,17 @@
+.venv/
+.uv-cache/
+__pycache__/
+*.pyc
+.env*
+data/
+work/
+.nextflow*
+mlruns/
+mlartifacts/
+local/
+*.zip
+*.db
+*.sqlite*
+*.tar.gz
+*.parquet
+.DS_Store
