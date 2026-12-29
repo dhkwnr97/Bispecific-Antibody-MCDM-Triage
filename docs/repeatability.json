@@ -1,0 +1,70 @@
+{
+  "absolute": {
+    "anchored": {
+      "matching": 1734,
+      "published": [
+        "CHC-HER2",
+        "NHC-HER2"
+      ],
+      "refit": [
+        "CHC-HER2",
+        "NHC-HER2"
+      ],
+      "sets": {
+        "CHC-HER2": 266,
+        "CHC-HER2|NHC-HER2": 1734
+      }
+    },
+    "matching": 1774,
+    "published": [
+      "CHC-HER2",
+      "NHC-HER2"
+    ],
+    "refit": [
+      "CHC-HER2",
+      "NHC-HER2"
+    ],
+    "sets": {
+      "CHC-HER2": 226,
+      "CHC-HER2|NHC-HER2": 1774
+    }
+  },
+  "curves": 42,
+  "draws": 2000,
+  "max_abs_error_nM": 0.06757352807701267,
+  "median_fold_error": 1.0055966540178929,
+  "relative": {
+    "anchored": {
+      "matching": 1990,
+      "published": [
+        "CHC-PDL1",
+        "NHC-PDL1"
+      ],
+      "refit": [
+        "CHC-PDL1",
+        "NHC-PDL1"
+      ],
+      "sets": {
+        "CHC-PDL1": 2,
+        "CHC-PDL1|NHC-PDL1": 1990,
+        "NHC-HER2|NHC-PDL1": 8
+      }
+    },
+    "matching": 1818,
+    "published": [
+      "CHC-PDL1",
+      "NHC-PDL1"
+    ],
+    "refit": [
+      "CHC-PDL1",
+      "NHC-PDL1"
+    ],
+    "sets": {
+      "CHC-PDL1": 2,
+      "CHC-PDL1|NHC-PDL1": 1818,
+      "NHC-HER2|NHC-PDL1": 180
+    }
+  },
+  "seed": 37,
+  "within_half_unit": 40
+}

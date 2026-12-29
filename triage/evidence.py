@@ -67,8 +67,7 @@ def coords(p):
     }
 
 
-def fida(raw, out):
-    records = []
+def curves(raw):
     for p in sorted(
         (raw / "Madsen.et.al..2023.mAbs/Raw_data").glob("FIDA_affinity*.xlsx")
     ):
@@ -94,17 +93,22 @@ def fida(raw, out):
                                 float(str(y).replace(",", ".")),
                             )
                         )
-                records.append(
-                    dict(
-                        file=p.name,
-                        curve=name,
-                        points=len(points),
-                        concentrations=len(set(x for x, y in points)),
-                        status="observed" if points else "unparsed",
-                    )
-                )
+                yield p.name, name, points
         finally:
             wb.close()
+
+
+def fida(raw, out):
+    records = [
+        dict(
+            file=file,
+            curve=name,
+            points=len(points),
+            concentrations=len(set(x for x, y in points)),
+            status="observed" if points else "unparsed",
+        )
+        for file, name, points in curves(raw)
+    ]
     save(out / "fida_qc.csv", records)
     return len({r["file"] for r in records})
 

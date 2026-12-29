@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="406" viewBox="0 0 1080 406" role="img" aria-labelledby="title desc">
+<title id="title">One panel, two different shortlists</title>
+<desc id="desc">The two HER2 scaffolds meet the five nanomolar limit. The two PD-L1 scaffolds meet the twofold limit. No format meets both.</desc>
+<rect width="1080" height="406" fill="#f6f9fc" rx="17"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#142f47">
+<text x="30" y="38" font-size="26" font-weight="700" fill="#142f47" text-anchor="start">Four formats clear the quality gates</text>
+<text x="1048" y="37" font-size="16" font-weight="600" fill="#405872" text-anchor="end">HER2 × PD-L1    /    4 of 10 formats</text>
+<text x="30" y="90" font-size="18" font-weight="700" fill="#142f47" text-anchor="start">IgG scaffold ID</text>
+<text x="230" y="90" font-size="20" font-weight="700" fill="#142f47" text-anchor="start">Worst apparent K<tspan baseline-shift="sub" font-size="14">D</tspan></text>
+<text x="609" y="90" font-size="18" font-weight="700" fill="#086b62" text-anchor="end">≤ 5 nM</text>
+<text x="30" y="153" font-size="18" font-weight="600" fill="#142f47" text-anchor="start">NHC-HER2</text>
+<rect x="230" y="138" width="270.00" height="18" rx="4" fill="#e4ebf2"/>
+<rect x="230" y="138" width="48.60" height="18" rx="4" fill="#087568"/>
+<text x="609" y="153" font-size="18" font-weight="700" fill="#086b62" text-anchor="end">4.5 nM</text>
+<text x="30" y="208" font-size="18" font-weight="600" fill="#142f47" text-anchor="start">CHC-HER2</text>
+<rect x="230" y="193" width="270.00" height="18" rx="4" fill="#e4ebf2"/>
+<rect x="230" y="193" width="31.32" height="18" rx="4" fill="#087568"/>
+<text x="609" y="208" font-size="18" font-weight="700" fill="#086b62" text-anchor="end">2.9 nM</text>
+<text x="30" y="263" font-size="18" font-weight="600" fill="#142f47" text-anchor="start">NHC-PDL1</text>
+<rect x="230" y="248" width="270.00" height="18" rx="4" fill="#e4ebf2"/>
+<rect x="230" y="248" width="193.32" height="18" rx="4" fill="#8597ad"/>
+<text x="609" y="263" font-size="18" font-weight="400" fill="#3e5369" text-anchor="end">17.9 nM</text>
+<text x="30" y="318" font-size="18" font-weight="600" fill="#142f47" text-anchor="start">CHC-PDL1</text>
+<rect x="230" y="303" width="270.00" height="18" rx="4" fill="#e4ebf2"/>
+<rect x="230" y="303" width="240.84" height="18" rx="4" fill="#8597ad"/>
+<text x="609" y="318" font-size="18" font-weight="400" fill="#3e5369" text-anchor="end">22.3 nM</text>
+<path d="M284.00 118v217" stroke="#142f47" stroke-width="2.5" stroke-dasharray="5 4"/>
+<text x="660" y="90" font-size="20" font-weight="700" fill="#142f47" text-anchor="start">Largest parent ratio</text>
+<text x="1039" y="90" font-size="18" font-weight="700" fill="#086b62" text-anchor="end">≤ 2×</text>
+<rect x="660" y="138" width="270.00" height="18" rx="4" fill="#e4ebf2"/>
+<rect x="660" y="138" width="90.00" height="18" rx="4" fill="#8597ad"/>
+<text x="1039" y="153" font-size="18" font-weight="400" fill="#3e5369" text-anchor="end">2.33×</text>
+<rect x="660" y="193" width="270.00" height="18" rx="4" fill="#e4ebf2"/>
+<rect x="660" y="193" width="244.29" height="18" rx="4" fill="#8597ad"/>
+<text x="1039" y="208" font-size="18" font-weight="400" fill="#3e5369" text-anchor="end">6.33×</text>
+<rect x="660" y="248" width="270.00" height="18" rx="4" fill="#e4ebf2"/>
+<rect x="660" y="248" width="55.71" height="18" rx="4" fill="#087568"/>
+<text x="1039" y="263" font-size="18" font-weight="700" fill="#086b62" text-anchor="end">1.44×</text>
+<rect x="660" y="303" width="270.00" height="18" rx="4" fill="#e4ebf2"/>
+<rect x="660" y="303" width="53.10" height="18" rx="4" fill="#087568"/>
+<text x="1039" y="318" font-size="18" font-weight="700" fill="#086b62" text-anchor="end">1.38×</text>
+<path d="M737.14 118v217" stroke="#142f47" stroke-width="2.5" stroke-dasharray="5 4"/>
+<rect x="30" y="366" width="16.00" height="16" rx="4" fill="#087568"/>
+<text x="57" y="380" font-size="16" font-weight="400" fill="#142f47" text-anchor="start">Pass</text>
+<rect x="130" y="366" width="16.00" height="16" rx="4" fill="#8597ad"/>
+<text x="157" y="380" font-size="16" font-weight="400" fill="#142f47" text-anchor="start">Above limit</text>
+<text x="1048" y="380" font-size="16" font-weight="400" fill="#405872" text-anchor="end">Lower is better. Dashed lines mark the limits on separate scales.</text>
+</g></svg>

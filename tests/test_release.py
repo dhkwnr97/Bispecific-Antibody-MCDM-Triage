@@ -16,10 +16,10 @@ class Release(unittest.TestCase):
             self.assertEqual(
                 m["replay"]["selected"], m["decision"]["absolute"]["selected"]
             )
-            self.assertIn("모의", (out / "report.html").read_text(encoding="utf8"))
+            self.assertIn("Synthetic", (out / "report.html").read_text(encoding="utf8"))
             self.assertTrue((out / "COMPLETE.json").exists())
             self.assertEqual(
-                json.loads((out / "metrics.json").read_text())["version"], "0.8.0"
+                json.loads((out / "metrics.json").read_text())["version"], "0.9.0"
             )
             with self.assertRaises(FileExistsError):
                 pipeline.run(out)

@@ -1,39 +1,62 @@
-# 연구 검증 기록 · v0.8.0
+# Validation record · v0.9.0
 
-## 원자료와 모델의 역할
+## Selection from reported measurements
 
-MCDM(Multi-Criteria Decision Making)은 후속 검토 예산의 배분 규칙이다. 측정하지 않은 결합력이나 품질을 예측치로 채우지 않았다. 아래 실험은 각 모듈이 어느 범위까지 일반화되는지 확인하는 별도 과제다.
+Each candidate needs yield ≥ 40 mg/L, capillary electrophoresis (CE) monomer ≥ 95%, size-exclusion chromatography (SEC) aggregates ≤ 2% and four positive apparent dissociation constants. The four conditions are labeled PD-L1 alone or with HER2 and labeled HER2 alone or with PD-L1. The absolute rule limits the maximum to 5 nM. The relative rule divides each value by its corresponding single-antigen parent measurement and limits the largest ratio to 2. Both rules run independently. These exploratory thresholds have no status as manufacturing specifications.
 
-| 버전 | 대상과 검증 | 결과와 한계 |
-|---|---|---|
-| 0.2 | 구조 5개, 사슬 쌍 7개, 고정 CDR 창 39개. 중원자 기준 4.0·4.5·5.0 Å | Gemmi와 공간 인덱스 계산을 기존 격자 방식과 대조했다. 21개 접촉 집합 일치. FIDA 파일 4개에서 곡선 42개를 확인했고 결합상수를 재추정하지 않았다 |
-| 0.3 | SAbDab2의 13잔기 H3 국소 좌표 복원 | 1,511건에서 고유 루프 444개. 학습 349개, 평가 89개, 제외 6개. Cα RMSD 중앙값 3.153 Å, 평균 형상 기준 2.857 Å. 평가 중 83개에 비현실적 간격이 있었다 |
-| 0.3 | 기존 저자 예측의 일치 ID 쌍으로 DockQ > 0.23을 재집계 | FoldBench Fv 68건 중 AF3 11건·Protenix 8건, SAbDab2 Fv 53건 중 6건·2건. 두 모델을 새로 실행하지 않았다 |
-| 0.4 | Trastuzumab–HER2 10잔기 변이 분류, 훈련 367,042건, 검증 및 테스트 각 78,652건 | 테스트 양성 비율 0.328. 로지스틱 AP 0.839, AUROC 0.902. WT 일치도 AP 0.451, AUROC 0.641. 근접 서열이나 다른 골격으로의 일반화는 미확인 |
-| 0.4 | SPR 제출 768건, 수치 적합 190건, N/A 462건, I.C. 102건, 누락 14건 | 선별한 153건의 분류 점수와 음의 KD 사이 Spearman ρ 0.182. 관측 가능한 하위집단에서 계산했으며 친화도 정량 예측에 사용하지 않는다 |
-| 0.5 | FLAb2 로컬 메타데이터 165행, 범주 7개. Jain 세 지표별 137쌍, 136그룹 | 5분할 교차검증에서 능형회귀와 훈련 중앙값의 MAE는 AC-SINS 8.004 / 6.678 nm, HIC 1.072 / 1.080분, Fab Tm 4.577 / 4.704 °C |
-| 0.6 | GDPa4 단일항체 행 71개 중 사용 부모 65개. 이중항체 160개, PBS AC-SINS | 유사 부모를 포함한 49쌍 제외 후 88쌍으로 다시 적합했다. 순위상관 −0.032, 부모 하나씩 제외 시 −0.071~0.091. 예측 MAE 10.884 nm, 훈련 중앙값 12.181 nm, 실측 부모 평균 5.753 nm |
+For eligible rows the four margins are 1 − minimum yield / observed yield, (CE − minimum CE) / (100 − minimum CE), 1 − SEC / maximum SEC and 1 − binding metric / binding limit. Higher is better. A candidate dominates another if it matches or exceeds every margin and improves at least one. The nondominated group comes first. Within each group the weighted mean determines order, then the identifier resolves ties. The budget is a ceiling of two. At the defaults, the gates alone determine membership.
 
-**정보량을 구별해야 한다.** 실측 부모 평균의 순위상관 0.880은 별도의 실측 자료가 있어야 가능한 비교다. 서열 모델이 단순 중앙값보다 평균절대오차(MAE)를 줄여도 순위가 정확하다는 뜻은 아니다. AC-SINS의 Jain 평균과 GDPa4 PBS 중앙값은 조건과 요약 방식이 다르다. 반복 부모 때문에 160건을 독립 표본으로 가정하지 않았다. 부모 제외 범위는 신뢰구간이 아니다.
-
-## 재현 조건
-
-- 구조 번호는 구조마다 다르다. HER2 항원 위치는 고정 파일의 label_seq_id에 22를 더하고 PD-L1에는 auth_seq_id를 사용한다. 창은 해당 사슬에만 적용한다. 범용 IMGT 주석, 완전 분자 모델링이나 도킹을 수행하지 않는다.
-- H3는 양옆 기준 좌표에 상대적인 Cα 형상을 예측한다. 고유 서열당 대표 구조를 선택하고 해시로 분리했다. 평가 대표 PDB와 같은 학습 대표 및 WT에 가까운 학습 서열을 제외하고 학습 세트와 해밍 거리 3 이상인 평가 서열을 사용했다. ExtraTrees 128개, 시드 37, 최소 잎 크기 2. 이웃 Cα 거리가 3.8 Å에서 0.4 Å를 초과해 벗어나면 표시했다. 계통 독립성까지 보장하지 않는다.
-- HER2 분류는 제공된 무작위 분할의 중복과 라벨을 검사한다. 위치별 원핫과 로지스틱 회귀를 사용한다. 상위 100건의 경계 동점은 기대 적중 수로 보고하고 CSV에서는 정렬 후 순서로 자른다. SPR은 서열·클론 대조 후 양의 유한한 속도상수와 KD를 확인하고 비율 일치 허용 오차를 5%로 뒀다. 훈련·검증 중복, 반복 H3, 다른 길이 및 지정된 다섯 설계군 이외를 순위 비교에서 제외했다.
-- 개발가능성은 중·경쇄별 조성, 길이, 염기성·산성 잔기 개수 차이를 표준화하고 능형회귀 강도를 100으로 고정했다. 동일한 사슬을 공유하는 쌍은 연결된 그룹으로 묶었다. GDPa4 전이에서는 SequenceMatcher 비율 0.95 이상인 사슬을 가진 훈련 쌍을 제외했다. 이 값은 정렬 기반 동일성이나 완전한 상동성 배제 보증이 아니다.
-
-## 다기준 판정
-
-회수량 40 mg/L 이상, CE 단량체 95% 이상, SEC 응집 2% 이하와 유효한 결합 측정값 네 개를 필수로 둔다. 절대 정책은 최대 겉보기 KD 5 nM 이하, 상대 정책은 각 항원에 대응하는 단독 모체값으로 나눈 네 비율의 최댓값 2 이하를 요구한다. 두 정책을 독립적으로 실행한다.
-
-통과 후보에 한해 회수량은 1에서 하한을 관측값으로 나눈 비율을 빼고, CE는 하한에서 100%까지의 구간에서 관측 위치를 계산한다. SEC와 결합 지표는 1에서 관측값을 해당 상한으로 나눈 비율을 뺀다. 지표가 모두 클수록 좋다. 다른 후보가 모든 지표에서 동등 이상이고 적어도 하나에서 더 좋으면 지배된 후보이다. 비지배 집합을 먼저 놓고 각 집합에서 가중평균 내림차순, ID 오름차순으로 최대 두 자리를 채운다. 기본 가중치는 동일하다.
-
-| 민감도 | 관측 결과 |
+| Stress test | Result |
 |---|---|
-| 회수량 30·40·60, CE 90·95·97, SEC 1·2·3, 절대 4·5·25 또는 상대 1.5·2·3 | 정책당 81조합. 기존 상대 81건과 절대 6건의 통과 집합을 별도로 대조해 모두 일치했다 |
-| 네 양의 정수 가중치 합계 10, 총 84조합 | 5 nM에서 NHC-HER2 52회, CHC-HER2 32회 1위. 2배에서 NHC-PDL1 69회, CHC-PDL1 15회 1위 |
-| 25 nM로 완화 | NHC-HER2는 84회 모두 선정. 함께 선정된 CHC-HER2 43회, NHC-PDL1 41회 |
-| 3배로 완화 | NHC-PDL1 83회, CHC-PDL1 53회, NHC-HER2 32회 선정 |
+| Yield 30, 40, 60 mg/L × CE 90, 95, 97% × SEC 1, 2, 3% × absolute 4, 5, 25 nM or relative 1.5, 2, 3× | 81 settings per objective. The historical run matched all 81 original relative sets and six original absolute sets. The notebook matched eligibility and selection order for all 162 new settings. |
+| Four positive integer weights summing to ten | Across 84 settings, NHC-HER2 ranked first 52 times and CHC-HER2 32 times at 5 nM. NHC-PDL1 ranked first 69 times and CHC-PDL1 15 times at 2×. |
+| Relax the limit to 25 nM | NHC-HER2 occupied one slot in all 84 settings. CHC-HER2 took the other 43 times and NHC-PDL1 41 times. |
+| Relax the limit to 3× | Three formats qualified. NHC-PDL1, CHC-PDL1 and NHC-HER2 occupied 83, 53 and 32 slots respectively across the 84 settings. |
 
-기본 기준에서는 통과자가 두 종뿐이라 가중치를 바꿔도 선정 집합이 같다. 격자 빈도는 임상 성공 확률이나 측정 불확실성의 추정치가 아니다. 불확실성 평가는 기준과 선호에 대한 민감도로 한정한다.
+Grid counts describe changes in preferences and thresholds. Measurement variation requires a different analysis.
+
+## Refit the FIDA data
+
+[Flow-induced dispersion analysis (FIDA) workbooks and reference implementation](../legacy/SOURCES.md) provide the response data and model definition. The [parser](../triage/evidence.py) pairs each curve name with its concentration and apparent hydrodynamic radius columns. The [refit](../triage/uncertainty.py) checks that each of the 42 observed candidate or parent fields maps to exactly one curve. The two absent PD-L1 curves for CHC-CLC-HER2 remain absent.
+
+At concentration $x$ in nM, let $a$ and $b$ denote the free and bound radii and $K$ the apparent dissociation constant. The local 1:1 model is
+
+$$
+R(x)=\frac{K+x}{K/a+x/b}=a+(b-a)\frac{x}{x+h},\qquad h=Kb/a.
+$$
+
+The fit gives each concentration mean equal weight, including the zero control where present. The workbook's plotting interval is separate from its data filter. For each of 1,501 log-spaced half-response values from 0.001 to 2,000 nM, profile out the intercept and amplitude by least squares. Interpolate around the optimum in log space and recover $K=ha/b$. Boundary optima, nonpositive radii and nonincreasing responses stop the run. A direct three-parameter SciPy nonlinear fit differed by less than 0.00023 nM on all 42 curves. Agreement between solvers checks the implementation of this model. Multivalency still limits mechanistic interpretation.
+
+**Agreement with Table 3.** Forty of 42 refits fell within 0.05 nM of the published values. The largest absolute difference was 0.0676 nM. The median larger-to-smaller ratio was 1.0056. Both point-estimate shortlists matched the published-value analysis.
+
+## Propagate technical variation
+
+Resample readings with replacement within each curve and concentration, keeping the observed group sizes. Refit every curve in each of 2,000 draws with NumPy seed 37. Use one draw per parent across all candidates that share it. Hold yield, CE and SEC fixed and rerun the original decision code. Compare unordered shortlists with the published-value pair. The [aggregate output](repeatability.json) records every distinct set.
+
+| Policy | Same pair | Other outcomes |
+|---|---:|---|
+| Absolute, 5 nM | 1,774 / 2,000 (88.7%) | CHC-HER2 alone in 226 draws |
+| Relative, 2× | 1,818 / 2,000 (90.9%) | NHC-PDL1 with NHC-HER2 in 180 draws, CHC-PDL1 alone in 2 |
+
+The NHC-HER2 single-antigen HER2 refit is 4.454 nM. Its 2.5th and 97.5th bootstrap percentiles are 3.794 and 5.281 nM, spanning the 5 nM limit. For the relative rule, the PD-L1 comparison is close to the boundary. Using unrounded estimates gives approximately 0.675 / 0.323 = 2.09, compared with 0.7 / 0.3 = 2.33 from the table.
+
+**Sensitivity to centering.** Multiplying each reported value by its draw-to-refit ratio retains the original pairs in 1,734 absolute and 1,990 relative draws. The difference is especially large for the relative rule. This exercise changes the center of every curve and cannot attribute the entire change to rounding one parent.
+
+Readings at a given concentration are treated as exchangeable. Curves and levels are resampled independently, apart from reuse of parent estimates. Singleton groups have no estimated within-group variation. Shared run effects, independent production lots, other assays, model misspecification and biological variability remain unresolved. These are conditional resampling frequencies. They cannot establish the probability of clinical success.
+
+## Independent challenges for model use
+
+| Question and evaluation | Baseline | Observed result and decision |
+|---|---|---|
+| Can a model reconstruct a masked 13-residue H3 loop? | Mean shape, median Cα RMSD 2.857 Å | Extra Trees reached 3.153 Å. Implausible adjacent spacing occurred in 83/89 predictions. Exclude the predicted geometry. |
+| Can published co-folding predictions recover an interface? | Paired complex IDs and strict DockQ > 0.23 | AlphaFold 3 vs Protenix v2 reached 11/68 vs 8/68 for FoldBench Fv and 6/53 vs 2/53 for SAbDab2 Fv. [Paired counts](../legacy/results/benchmark.csv) apply to the selected no-template, no-MSA archives only. |
+| Does a HER2 binding classifier generalize to affinity ranking? | Wild-type similarity gave average precision 0.451 and AUROC 0.641. Test prevalence was 0.328. | Logistic regression gave 0.839 and 0.902. Spearman correlation with negative SPR K_D was only 0.182 on 153 selected fits. Keep classification separate from affinity. |
+| Do sequence features predict properties in Jain data? | Training median on five grouped folds, 137 pairs in 136 groups | Ridge vs median MAE was 8.004 vs 6.678 nm for AC-SINS, 1.072 vs 1.080 minutes for HIC and 4.577 vs 4.704 °C for Fab melting temperature. Gains varied by endpoint. |
+| Does AC-SINS ranking transfer to 160 GDPa4 bispecifics? | Median MAE 12.181 nm. The mean of two measured parents reached 5.753 nm and rank correlation 0.880. | Sequence ridge MAE was 10.884 nm, yet rank correlation was −0.032. The measured comparator has extra experimental information. Exclude sequence predictions from selection. |
+
+### Evaluation boundaries
+
+- **Contacts.** Compare a spatial index with a separate grid implementation across seven interfaces and three cutoffs. All 21 sets agreed. For the pinned files, use HER2 label positions plus 22 and PD-L1 author positions. The 39 chain-specific loop windows are local definitions. Avoid transferring them to new chains.
+- **H3.** From 1,511 records, select one representative per unique loop, split by hash and filter for overlap. The 444 representatives yielded 349 training, 89 test and six excluded loops. Enforce a minimum test-to-training Hamming distance of three. Use 128 trees, seed 37 and a minimum leaf size of two. Flag adjacent Cα spacings more than 0.4 Å from 3.8 Å. Sequence separation cannot guarantee lineage independence.
+- **Binding.** Use the supplied random split of 367,042 training and 78,652 each validation and test examples. Check overlap and labels. Encode the ten variable positions with one-hot indicators. Of 768 SPR submissions, 190 had numeric fits, 462 were N/A, 102 were I.C. and 14 were missing. Check clone identity and kinetics, then filter for sequence overlap, repeat loops, length and design group. Selection of measurable cases limits inference.
+- **Developability.** Group pairs connected by either chain. Standardize composition, chain length and charge-count features and fix ridge strength at 100. Exclude 49 training pairs with similar parents, leaving 88. The 0.95 SequenceMatcher cutoff is a heuristic. Jain means and GDPa4 PBS medians differ in protocol and summary. The 160 bispecifics reuse 65 parents. Dropping one parent at a time gave correlations from −0.071 to 0.091. This range describes sensitivity only.

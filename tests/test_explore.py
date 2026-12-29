@@ -30,7 +30,7 @@ class Explorer(unittest.TestCase):
         with TemporaryDirectory() as t:
             f = Path(t) / "demo.html"
             explore.build(f)
-            self.assertIn("합성", f.read_text(encoding="utf8"))
+            self.assertIn("Synthetic", f.read_text(encoding="utf8"))
             with self.assertRaises(FileExistsError):
                 explore.build(f)
             source = Path(t) / "assays.csv"

@@ -1,10 +1,10 @@
 [project]
 name = "bispecific-antibody-mcdm-triage"
-version = "0.8.0"
+version = "0.9.0"
 description = "Evidence audit and retrospective decision support for bispecific antibodies"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "numpy", "scipy", "scikit-learn", "gemmi", "openpyxl", "pyarrow", "duckdb",
+    "numpy", "threadpoolctl", "scipy", "scikit-learn", "gemmi", "openpyxl", "pyarrow", "duckdb",
 ]
 
 [project.optional-dependencies]

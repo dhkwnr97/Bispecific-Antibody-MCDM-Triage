@@ -32,7 +32,7 @@ def environment():
 
 
 def science(out, raw, shared, metrics):
-    from . import binding, develop, evidence, structure
+    from . import binding, develop, evidence, structure, uncertainty
 
     snapshot = ROOT / "docs/snapshot.json"
     spec = json.loads(snapshot.read_text(encoding="utf8"))
@@ -58,7 +58,9 @@ def science(out, raw, shared, metrics):
     print("v0.5.0 catalog and grouped folds checked", flush=True)
     metrics["transfer"] = develop.transfer(raw, out)
     print("v0.6.0 transfer challenge checked", flush=True)
-    return read(raw / "assays.csv")
+    rows = read(raw / "assays.csv")
+    metrics["repeatability"] = uncertainty.run(raw, out, rows)
+    return rows
 
 
 def run(out, raw=None, shared=None, track=False, seaweed=False):
@@ -69,7 +71,7 @@ def run(out, raw=None, shared=None, track=False, seaweed=False):
     out = output_path(out, raw, shared)
     out.mkdir(parents=True, exist_ok=False)
     m = {
-        "version": "0.8.0",
+        "version": "0.9.0",
         "source": "historical" if raw else "synthetic",
         "environment": environment(),
     }
@@ -92,6 +94,8 @@ def run(out, raw=None, shared=None, track=False, seaweed=False):
         }
         if raw:
             measures.update(
+                absolute_matches=m["repeatability"]["absolute"]["matching"],
+                relative_matches=m["repeatability"]["relative"]["matching"],
                 h3_median=m["h3"]["median_A"],
                 test_ap=m["binding"]["test"]["logistic"]["ap"],
                 transfer_rho=m["transfer"]["ridge"]["rho"],
@@ -122,7 +126,7 @@ def run(out, raw=None, shared=None, track=False, seaweed=False):
         and p.suffix != ".sqlite"
     }
     dump(out / "COMPLETE.json", status)
-    print("v0.8.0 report and checksums ready", flush=True)
+    print("v0.9.0 report and checksums ready", flush=True)
     return m
 
 
