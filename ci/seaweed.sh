@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-python -m pip install 'boto3>=1.36'
+python -m pip install 'boto3==1.45.9'
 export AWS_ACCESS_KEY_ID=disposable
 export AWS_SECRET_ACCESS_KEY="$(openssl rand -hex 18)"
 export S3_BUCKET=triage-ci

@@ -167,7 +167,9 @@ def transfer(raw, out):
     h, light = zip(*parents.values())
     data = dataset(raw / "FLAb2/data", "acsins_nm")
     mask = {
-        k: v for k, v in data.items() if not homolog(k[0], h) and not homolog(k[1], light)
+        k: v
+        for k, v in data.items()
+        if not homolog(k[0], h) and not homolog(k[1], light)
     }
     if len(mask) < 25:
         raise ValueError("Insufficient non-overlapping data")

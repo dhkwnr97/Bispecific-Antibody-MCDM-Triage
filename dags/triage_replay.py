@@ -34,7 +34,9 @@ def triage_replay():
         import os
         from pathlib import Path
 
-        from triage.replay import history
+        from triage.replay import history, verify_receipt
+
+        verify_receipt(Path(os.environ["TRIAGE_INBOX_ROOT"]), event["batch"])
 
         e = history(Path(os.environ["TRIAGE_INBOX_ROOT"]))[event["batch"] - 1]
         expected = [

@@ -9,7 +9,7 @@ from collections import Counter
 from contextlib import closing
 
 from .decision import FIELDS, IDS, evaluate, parse
-from .io import dump, save
+from .io import dump, output_path, save, sha
 
 
 def prepare(root, rows):
@@ -17,7 +17,9 @@ def prepare(root, rows):
         raise ValueError("Incomplete panel")
     by_id = {r["id"]: r for r in rows}
     ordered = [by_id[k] for k in IDS]
-    inbox = root / "inbox"
+    inbox = output_path(root / "inbox")
+    if output_path(root / "ledger.sqlite").exists():
+        raise FileExistsError("Existing replay")
     inbox.mkdir(parents=True, exist_ok=False)
     # Simulated QC incident, followed by the original data and an exact resend.
     invalid = [{**ordered[9], "ce_monomer_pct": "101"}]
@@ -31,7 +33,14 @@ def prepare(root, rows):
     ]
     for i, rows_i in enumerate(batches, 1):
         save(inbox / f"{i:02d}.csv", rows_i)
-    with closing(sqlite3.connect(root / "ledger.sqlite")) as db, db:
+    with closing(sqlite3.connect(output_path(root / "ledger.sqlite"))) as db, db:
+        db.execute(
+            "create table manifest (seq integer primary key, expected text not null)"
+        )
+        db.executemany(
+            "insert into manifest values(?,?)",
+            [(i, sha(inbox / f"{i:02d}.csv")) for i in range(1, 7)],
+        )
         db.execute(
             "create table events (seq integer primary key, digest text not null, event text not null)"
         )
@@ -41,7 +50,7 @@ def prepare(root, rows):
 
 
 def history(root):
-    with closing(sqlite3.connect(root / "ledger.sqlite")) as db:
+    with closing(sqlite3.connect(output_path(root / "ledger.sqlite"))) as db:
         return [
             json.loads(x[0])
             for x in db.execute("select event from events order by seq")
@@ -53,7 +62,10 @@ def ingest(root, seq):
         raise ValueError("batch index")
     payload = (root / "inbox" / f"{seq:02d}.csv").read_bytes()
     digest = hashlib.sha256(payload).hexdigest()
-    with closing(sqlite3.connect(root / "ledger.sqlite", timeout=30)) as db, db:
+    with (
+        closing(sqlite3.connect(output_path(root / "ledger.sqlite"), timeout=30)) as db,
+        db,
+    ):
         db.execute("begin immediate")
         previous = db.execute(
             "select digest,event from events where seq=?", (seq,)
@@ -80,11 +92,17 @@ def ingest(root, seq):
             parse(new)
             if any(r["id"] in active and active[r["id"]] != r for r in new):
                 raise ValueError("conflicting record")
+            expected = db.execute(
+                "select expected from manifest where seq=?", (seq,)
+            ).fetchone()
+            if expected != (digest,):
+                raise ValueError("source mismatch")
             inserts = [r for r in new if r["id"] not in active]
         except (ValueError, csv.Error) as exc:
             reason = (
                 str(exc)
-                if str(exc) in ("header", "empty", "conflicting record")
+                if str(exc)
+                in ("header", "empty", "conflicting record", "source mismatch")
                 else "schema or range"
             )
             status = "quarantined"
@@ -109,6 +127,20 @@ def ingest(root, seq):
         return event
 
 
+def verify_receipt(root, seq):
+    with closing(sqlite3.connect(output_path(root / "ledger.sqlite"))) as db:
+        pair = db.execute(
+            "select expected,digest from manifest join events using(seq) where seq=?",
+            (seq,),
+        ).fetchone()
+    if (
+        not pair
+        or pair[0] != pair[1]
+        or pair[0] != sha(root / "inbox" / f"{seq:02d}.csv")
+    ):
+        raise ValueError("Delivery does not match prepared snapshot")
+
+
 def advance(root):
     i = len(history(root)) + 1
     return ingest(root, i) if i <= 6 else None
@@ -116,6 +148,8 @@ def advance(root):
 
 def finish(root):
     events = [ingest(root, k) for k in range(1, 7)]
+    for e in events:
+        verify_receipt(root, e["batch"])
     counts = dict(Counter(e["status"] for e in events))
     if [e["status"] for e in events] != [
         "accepted",

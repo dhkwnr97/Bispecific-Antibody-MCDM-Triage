@@ -20,7 +20,7 @@ process POLICY {
 
 process RECONCILE {
     cache 'deep'
-    publishDir params.outdir, mode: 'copy', overwrite: true
+    publishDir params.outdir, mode: 'copy', overwrite: false, failOnError: true
     input:
     path results
     path panel, name: 'panel.csv'
@@ -38,6 +38,9 @@ process RECONCILE {
 
 workflow {
     if (!params.panel) error 'Set --panel to a validated CSV file'
+    if (!(params.outdir ==~ /local\/[a-zA-Z0-9_-]+/)) error 'Use local/NAME for a new output'
+    def target = file(params.outdir)
+    if (java.nio.file.Files.isSymbolicLink(target.parent) || java.nio.file.Files.isSymbolicLink(target) || target.exists()) error 'Use a fresh output directory'
     panel = file(params.panel, checkIfExists: true)
     code = file("${projectDir}/triage")
     policies = POLICY(channel.of('absolute','relative'),panel,code)

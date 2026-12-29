@@ -40,7 +40,7 @@ if __name__ == "__main__":
     parser.add_argument("panel", type=Path)
     args = parser.parse_args()
     if args.action == "fixture":
-        save(args.panel, decision.demo())
+        save(args.panel, decision.demo(), exclusive=True)
     elif args.action == "verify":
         combine(
             read(args.panel), Path("."), Path("absolute.json"), Path("relative.json")

@@ -1,2 +1,38 @@
-# Bispecific-Antibody-MCDM-Triage
-Bispecific Antibody MCDM Triage | Reproducible HER2 × PD-L1 format review, retrospective model checks and simulated assay ingestion.
+# Bispecific Antibody MCDM Triage
+
+**실험 예산이 두 자리라면 HER2 × PD-L1 이중항체 10종 중 어느 포맷을 다시 확인할까?** 공개 연구의 실측값으로 후보를 추리고, 후보가 바뀌는 조건과 모델을 채택하지 않은 근거를 함께 남긴다. 이 연구는 ADCLens의 ADC·페이로드 분석과 독립적으로 운영한다.
+
+| 의사결정 목적 | 후속 확인 대상 |
+|---|---|
+| 네 조건 모두 겉보기 KD ≤ 5 nM | NHC-HER2, CHC-HER2 |
+| 각 부모 대비 최대 2배 이내 | NHC-PDL1, CHC-PDL1 |
+| 두 정책을 동시에 충족 | 없음 |
+
+[후보 선정·실험 검증 요청서·경쟁 기술](docs/REVIEW.md) · [방법과 모델 평가](docs/VALIDATION.md) · [실행·데이터 출처·CI](docs/RUNBOOK.md) · [버전별 계획](docs/PLAN.md)
+
+## v0.8.0에서 확인한 것
+
+- 양쪽 정책의 **선정 집합은 겹치지 않았다**. 5 nM 조건에서 1위는 가중치 84개 중 52개에서 NHC-HER2, 32개에서 CHC-HER2였다. 25 nM로 완화하면 두 자리의 구성도 달라졌다.
+- HER2 변이 분류 평균 정밀도(AP)는 0.839였지만 선별된 SPR 측정값과의 순위상관은 0.182였다. 별도 이중항체 160종에서 자기회합 서열 모델의 순위상관은 −0.032였다. 두 예측 모두 포맷 선정에서 제외했다.
+- 기존 자료를 **6회 모의 입고**했다. 정상 배치 4회, 의도적 오류 1회, 중복 재전송 1회를 처리했다. 최종 14행으로 계산한 결과가 일괄 처리와 일치했다.
+
+이는 사후 재분석이다. 신규 실험, 회사 내부 운영, 후보물질 지명 또는 임상 성능을 의미하지 않는다. 연구의 출발점은 [Madsen 등, 2023](https://doi.org/10.1080/19420862.2023.2189432)이다.
+
+## 합성 데이터로 시작하기
+
+Python 3.13과 uv를 사용한다. 새 저장소 루트에서 실행한다. 출력 디렉터리는 새 이름을 지정한다.
+
+```bash
+uv venv --python 3.13
+uv pip install -r requirements.lock
+uv run --no-sync python -m unittest discover -v
+uv run --no-sync python -m triage --out local/demo --track
+```
+
+`local/demo/report.html`을 열어 두 정책과 회차별 판정을 본다. 합성 예시의 값은 논문 실측값과 다르다. 원본이 없으면 원자료 전용 테스트 7개를 건너뛴다. 실제 원본 경로 두 개를 명시하면 [전체 분석](docs/RUNBOOK.md)을 재현할 수 있다.
+
+## 실행 구조
+
+Python이 입력 검증, 모델 평가, 다기준 의사결정(MCDM)과 입고 원장을 담당한다. Airflow가 날짜별 입고를 실행하고 Nextflow가 두 정책의 독립 계산과 재개를 검증한다. MLflow는 실행 지표를 기록하고 SeaweedFS는 선택적으로 파생 파일을 보관한다. DuckDB는 Polars 또는 PyArrow가 기록한 Parquet를 다시 읽어 검증한다.
+
+공개 CI는 합성 예시에서 각 연결을 독립적으로 시험한다. 실험실에 상시 연결된 서비스는 없다. 원자료, 실제 서열, 개별 예측, 가중치, 실행 데이터베이스는 저장소 배포 대상에서 제외했다.
