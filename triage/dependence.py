@@ -189,7 +189,7 @@ def chart(results):
     """Compare sharp admission ranges on the same 0–100 percent axis."""
     lookup = {(r["rule"], r["cap"], r["id"]): r for r in results}
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 636" role="img" aria-labelledby="title desc">',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="636" viewBox="0 0 1080 636" role="img" aria-labelledby="title desc">',
         '<title id="title">How strongly does the pairing of measurements affect eligibility?</title>',
         '<desc id="desc">Technical pass frequency ranges for selected gates. Diamonds show independent curves with a shared parent per arm. Thin gray lines fix the parent.</desc>',
         '<rect width="1080" height="636" rx="14" fill="#f6f8fb"/>',
