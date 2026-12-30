@@ -61,7 +61,7 @@ For NHC-HER2 on PD-L1, the baseline ratio of 1.312 and the conditional ratio of 
 **3. Fix the scale, then vary the preference.** Let $Y,C,S$ be yield in mg/L, CE monomer percent and SEC aggregate percent. Clip each coordinate to $[0,1]$. The illustrative scoring anchor $L$ is 25 nM or 3-fold even when the admission limit $T$ changes.
 
 $$
-u_i=\operatorname{clip}\left(\left[1-\frac{40}{Y_i},\frac{C_i-95}{5},1-\frac{S_i}{2},1-\frac{t_i}{L}\right],0,1\right).
+u_i=\mathrm{clip}\left(\left[1-\frac{40}{Y_i},\frac{C_i-95}{5},1-\frac{S_i}{2},1-\frac{t_i}{L}\right],0,1\right).
 $$
 
 For two admitted formats in pair $A$, define $U_A=\sum_{i\in A}u_i$. Both slots count equally. A pair is possible if **one** weight vector makes it at least as good as every competing pair. We check feasibility with a linear program. The largest regret occurs at a vertex of the weight region because each competing difference is linear.

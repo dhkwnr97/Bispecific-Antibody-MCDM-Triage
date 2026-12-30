@@ -34,7 +34,7 @@ There are 19 conditional shifts and nine complete [directional contrasts](result
 The fixed-scale replay crosses 2,000 technical draws, three thresholds (4, 5, 25 nM or 1.5, 2, 3 fold) and 84 weights, giving 504,000 scenarios per objective. Encode the selected set as a one-hot vector $Z$. Under the uniform product design, the contribution of factor set $J$ is
 
 $$
-V_J=\sum_s \operatorname{Var}(E[Z_s\mid X_J])-\sum_{\varnothing\ne I\subsetneq J}V_I.
+V_J=\sum_s \mathrm{Var}(E[Z_s\mid X_J])-\sum_{\varnothing\ne I\subsetneq J}V_I.
 $$
 
 Summing the contributions recovers $1-\sum_s p_s^2$. These are population moments of the declared finite grid. The technical factor is the entire draw. Interactions are counted once. A joint redraw can change several candidates at once.
