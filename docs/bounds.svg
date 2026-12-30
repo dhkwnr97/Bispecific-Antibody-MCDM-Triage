@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 636" role="img" aria-labelledby="title desc">
+<title id="title">How strongly does the pairing of measurements affect eligibility?</title>
+<desc id="desc">Technical pass frequency ranges for selected gates. Diamonds show independent curves with a shared parent per arm. Thin gray lines fix the parent.</desc>
+<rect width="1080" height="636" rx="14" fill="#f6f8fb"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#122f49">
+<text x="32" y="42" font-size="28" font-weight="700" text-anchor="start" fill="#122f49">When does the pairing of measurements matter?</text>
+<text x="32" y="72" font-size="18" font-weight="400" text-anchor="start" fill="#122f49">Technical pass frequency across all pairings of 2,000 resampled fits per curve</text>
+<line x1="32" y1="100" x2="64" y2="100" stroke="#087c79" stroke-width="9" />
+<text x="78" y="105" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">Possible range</text>
+<path d="M266.00 93l7 7 -7 7 -7 -7Z" fill="#142e48" stroke="white" stroke-width="1.4"/>
+<text x="282" y="105" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">Independent curves</text>
+<line x1="494" y1="100" x2="526" y2="100" stroke="#7b8797" stroke-width="4" />
+<text x="540" y="105" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">Parent held fixed</text>
+<line x1="765" y1="100" x2="805" y2="100" stroke="#b45125" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="817" y="105" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">90% example cutoff</text>
+<rect x="20" y="128" width="1040" height="445" rx="10" fill="white"/>
+<text x="34" y="159" font-size="15" font-weight="700" text-anchor="start" fill="#122f49">Gate</text>
+<text x="116" y="159" font-size="15" font-weight="700" text-anchor="start" fill="#122f49">Format</text>
+<text x="860" y="159" font-size="15" font-weight="700" text-anchor="middle" fill="#122f49">Range (%)</text>
+<text x="997" y="159" font-size="15" font-weight="700" text-anchor="middle" fill="#122f49">Indep. (%)</text>
+<text x="250" y="159" font-size="15" font-weight="400" text-anchor="middle" fill="#122f49">0%</text>
+<line x1="250" y1="172" x2="250" y2="558" stroke="#d9e2ed" stroke-width="1" />
+<text x="375" y="159" font-size="15" font-weight="400" text-anchor="middle" fill="#122f49">25%</text>
+<line x1="375" y1="172" x2="375" y2="558" stroke="#d9e2ed" stroke-width="1" />
+<text x="500" y="159" font-size="15" font-weight="400" text-anchor="middle" fill="#122f49">50%</text>
+<line x1="500" y1="172" x2="500" y2="558" stroke="#d9e2ed" stroke-width="1" />
+<text x="625" y="159" font-size="15" font-weight="400" text-anchor="middle" fill="#122f49">75%</text>
+<line x1="625" y1="172" x2="625" y2="558" stroke="#d9e2ed" stroke-width="1" />
+<text x="750" y="159" font-size="15" font-weight="400" text-anchor="middle" fill="#122f49">100%</text>
+<line x1="750" y1="172" x2="750" y2="558" stroke="#d9e2ed" stroke-width="1" />
+<line x1="700" y1="172" x2="700" y2="558" stroke="#b45125" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="34" y="198" font-size="17" font-weight="700" text-anchor="start" fill="#122f49">5 nM</text>
+<text x="116" y="198" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">NHC-HER2</text>
+<line x1="692.75" y1="193" x2="698.0" y2="193" stroke="#087c79" stroke-width="10" stroke-linecap="round"/>
+<path d="M693.30 186l7 7 -7 7 -7 -7Z" fill="#142e48" stroke="white" stroke-width="1.4"/>
+<text x="860" y="198" font-size="16" font-weight="700" text-anchor="middle" fill="#122f49">88.55 – 89.60</text>
+<text x="997" y="198" font-size="16" font-weight="400" text-anchor="middle" fill="#122f49">88.66</text>
+<text x="116" y="246" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">CHC-HER2</text>
+<line x1="750.0" y1="241" x2="750.0" y2="241" stroke="#087c79" stroke-width="10" stroke-linecap="round"/>
+<path d="M750.00 234l7 7 -7 7 -7 -7Z" fill="#142e48" stroke="white" stroke-width="1.4"/>
+<text x="860" y="246" font-size="16" font-weight="700" text-anchor="middle" fill="#122f49">100.00 – 100.00</text>
+<text x="997" y="246" font-size="16" font-weight="400" text-anchor="middle" fill="#122f49">100.00</text>
+<text x="34" y="294" font-size="17" font-weight="700" text-anchor="start" fill="#122f49">2×</text>
+<line x1="28" y1="266" x2="1052" y2="266" stroke="#d9e2ed" stroke-width="1" />
+<text x="116" y="294" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">NHC-HER2</text>
+<line x1="250.0" y1="289" x2="610.25" y2="289" stroke="#087c79" stroke-width="10" stroke-linecap="round"/>
+<path d="M398.81 282l7 7 -7 7 -7 -7Z" fill="#142e48" stroke="white" stroke-width="1.4"/>
+<line x1="362.75" y1="301" x2="362.75" y2="301" stroke="#7b8797" stroke-width="4" stroke-linecap="round"/>
+<text x="860" y="294" font-size="16" font-weight="700" text-anchor="middle" fill="#122f49">0.00 – 72.05</text>
+<text x="997" y="294" font-size="16" font-weight="400" text-anchor="middle" fill="#122f49">29.76</text>
+<text x="116" y="342" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">CHC-HER2</text>
+<line x1="250.0" y1="337" x2="250.0" y2="337" stroke="#087c79" stroke-width="10" stroke-linecap="round"/>
+<path d="M250.00 330l7 7 -7 7 -7 -7Z" fill="#142e48" stroke="white" stroke-width="1.4"/>
+<line x1="250.0" y1="349" x2="250.0" y2="349" stroke="#7b8797" stroke-width="4" stroke-linecap="round"/>
+<text x="860" y="342" font-size="16" font-weight="700" text-anchor="middle" fill="#122f49">0.00 – 0.00</text>
+<text x="997" y="342" font-size="16" font-weight="400" text-anchor="middle" fill="#122f49">0.00</text>
+<text x="116" y="390" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">NHC-PDL1</text>
+<line x1="739.75" y1="385" x2="750.0" y2="385" stroke="#087c79" stroke-width="10" stroke-linecap="round"/>
+<path d="M749.01 378l7 7 -7 7 -7 -7Z" fill="#142e48" stroke="white" stroke-width="1.4"/>
+<line x1="749.25" y1="397" x2="749.25" y2="397" stroke="#7b8797" stroke-width="4" stroke-linecap="round"/>
+<text x="860" y="390" font-size="16" font-weight="700" text-anchor="middle" fill="#122f49">97.95 – 100.00</text>
+<text x="997" y="390" font-size="16" font-weight="400" text-anchor="middle" fill="#122f49">99.80</text>
+<text x="116" y="438" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">CHC-PDL1</text>
+<line x1="749.5" y1="433" x2="750.0" y2="433" stroke="#087c79" stroke-width="10" stroke-linecap="round"/>
+<path d="M750.00 426l7 7 -7 7 -7 -7Z" fill="#142e48" stroke="white" stroke-width="1.4"/>
+<line x1="750.0" y1="445" x2="750.0" y2="445" stroke="#7b8797" stroke-width="4" stroke-linecap="round"/>
+<text x="860" y="438" font-size="16" font-weight="700" text-anchor="middle" fill="#122f49">99.90 – 100.00</text>
+<text x="997" y="438" font-size="16" font-weight="400" text-anchor="middle" fill="#122f49">100.00</text>
+<text x="34" y="486" font-size="17" font-weight="700" text-anchor="start" fill="#122f49">1.5×</text>
+<line x1="28" y1="458" x2="1052" y2="458" stroke="#d9e2ed" stroke-width="1" />
+<text x="116" y="486" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">NHC-PDL1</text>
+<line x1="250.0" y1="481" x2="718.25" y2="481" stroke="#087c79" stroke-width="10" stroke-linecap="round"/>
+<path d="M498.22 474l7 7 -7 7 -7 -7Z" fill="#142e48" stroke="white" stroke-width="1.4"/>
+<line x1="491.75" y1="493" x2="537.25" y2="493" stroke="#7b8797" stroke-width="4" stroke-linecap="round"/>
+<text x="860" y="486" font-size="16" font-weight="700" text-anchor="middle" fill="#122f49">0.00 – 93.65</text>
+<text x="997" y="486" font-size="16" font-weight="400" text-anchor="middle" fill="#122f49">49.64</text>
+<text x="116" y="534" font-size="16" font-weight="400" text-anchor="start" fill="#122f49">CHC-PDL1</text>
+<line x1="540.75" y1="529" x2="749.0" y2="529" stroke="#087c79" stroke-width="10" stroke-linecap="round"/>
+<path d="M676.44 522l7 7 -7 7 -7 -7Z" fill="#142e48" stroke="white" stroke-width="1.4"/>
+<line x1="736.0" y1="541" x2="737.75" y2="541" stroke="#7b8797" stroke-width="4" stroke-linecap="round"/>
+<text x="860" y="534" font-size="16" font-weight="700" text-anchor="middle" fill="#122f49">58.15 – 99.80</text>
+<text x="997" y="534" font-size="16" font-weight="400" text-anchor="middle" fill="#122f49">85.29</text>
+<text x="32" y="598" font-size="15" font-weight="400" text-anchor="start" fill="#122f49">Each row represents one format at a fixed gate. Relative gates share one parental measurement within each arm.</text>
+<text x="32" y="620" font-size="15" font-weight="400" text-anchor="start" fill="#122f49">The ranges describe sensitivity to dependence. The dashed line illustrates a 9-to-1 loss ratio.</text>
+</g></svg>

@@ -10,6 +10,59 @@ A 5 nM ceiling selects **NHC-HER2 and CHC-HER2**. Preserving parental binding wi
 
 **Try it.** In Colab, choose **Runtime → Run all**. In the last code cell, lower the absolute limit to 4 nM. Only CHC-HER2 remains under that rule. Now lower the SEC limit to 1% as well. Both slots stay open. The notebook uses derived summaries of published measurements and runs without downloads, package installation or a GPU. The full analysis also covers raw titrations, structural contacts and independent model evaluations.
 
+## How much depends on the pairing of measurements? · v0.11.0
+
+**NHC-HER2 passes the observed 5 nM gate. How stable is that call?** The archived titrations support a technical pass frequency of **88.55–89.60%** across every possible pairing of the resampled curves. With a twofold parental gate the same format spans **0–72.05%**. The source of sensitivity moves from the HER2 measurements to the PD-L1 measurements and their shared reference.
+
+![Technical pass frequency ranges under unknown dependence, with product benchmarks and a fixed-parent sensitivity analysis](docs/bounds.svg)
+
+**Read the figure.** Each range holds the individual curve distributions fixed. The diamond assumes independent curves while sharing the same parental value across both conditions of an arm. The thin gray mark substitutes the fitted parent for every draw. The dashed line is an example decision preference. The first two rows show the two formats meeting 5 nM in the original table. [All 36 scenarios](docs/results/bounds.csv) include the other formats, stricter and looser limits and fixed-reference controls.
+
+### Reproduce the analysis
+
+From a checkout with the [Python environment](#run-locally), run the following commands with fresh output directories.
+
+```bash
+python -m triage.study --out local/decision-study
+python -m triage.dependence --out local/dependence
+```
+
+| Decision | What the analysis provides | What the result means |
+|---|---|---|
+| Eligibility | [Panel](docs/panel.csv) → observed gates. [72 arm summaries](docs/results/arms.csv) → candidate ranges. | A measurement clears a specified limit. The range describes sensitivity to how technical draws are paired. |
+| Prioritization | [Possible pairs and minimax regret](docs/results/pairs.csv) under stated weights. | Compare only the formats that pass. A large uncertainty interval earns no extra points. |
+| Experimental design | [Curve reassignment](docs/results/redraw.csv), fixed-parent comparison and [144 loss scenarios](docs/results/loss.csv). | Identify a consequential assumption to check. Predicting the benefit of a future experiment requires additional data. |
+
+The second command writes `bounds.csv`, `loss.csv`, `bounds.svg` and a completion manifest. Pass `--raw "$TRIAGE_RAW"` to refit the 42 historical curves, reconstruct the arm summaries, verify their digest and emit the actual resampled pairing counts. Raw workbooks and intermediate count runs remain local. See the [derivation, tests and data requirements](docs/DEPENDENCE.md).
+
+### Deriving the pass range
+
+**1. Keep the shared parent.** For one format and one antigen, let $X,Y$ be the two apparent binding measurements, alone and with the other antigen present. A draw passes if both are at most $T$. Use $T=5$ nM for the absolute example or $T=2P$ with a common parental draw $P$ for the relative example. Keep quality measurements fixed. Each curve has $N=2000$ technical resamples.
+
+**2. Count feasible matches.** Sort the threshold slots $T_1\le\cdots\le T_N$. Let $a_j$ and $b_j$ count values of $X$ and $Y$ that are at most $T_j$. The minimum and maximum numbers of slots where both pass are
+
+$$
+L=\max\left(0,\max_j(a_j+b_j-N-j+1)\right),\qquad
+H=\min_j\left(N-j+\min(a_j,b_j)\right).
+$$
+
+The lower bound counts slots that cannot be covered by a failure. The upper bound counts slots that can be covered by two successes. Nested thresholds make both attainable. Under independent sampling of the three curves the benchmark is
+
+$$
+p_0=\frac{1}{N^3}\sum_{j=1}^{N}a_j b_j.
+$$
+
+The product is taken **inside** the sum. Multiplying two unconditional pass rates would lose the shared denominator. For the two distinct antigen blocks, the candidate needs both to pass. The sharp range and independent-block benchmark are
+
+$$
+\left[\frac{\max(0,L_1+L_2-N)}{N},\frac{\min(H_1,H_2)}{N}\right],
+\qquad p_{0,1}p_{0,2}.
+$$
+
+These bounds apply to one candidate and one rule at a time. They are neither confidence intervals nor bounds on the whole shortlist.
+
+**3. Distinguish a preference from a measurement.** For an illustrative prediction of whether a technical draw passes, assign loss $r$ to a false pass and 1 to a missed pass. Predicting pass costs $r(1-p)$ in expectation and predicting fail costs $p$. The break-even frequency is $r/(1+r)$. At $r=9$, both PD-L1 scaffolds exceed 90% throughout the twofold range. NHC-HER2 remains below 90% at 5 nM despite clearing the measured gate. Reporting that distinction leaves the measured shortlist intact.
+
 ## What changes a decision? · v0.10.0
 
 **The source of uncertainty depends on the binding requirement.** At 5 nM the two slots depend entirely on eligibility. At 25 nM four formats qualify and the preferred pair depends on the trade-offs. This release separates the admission rule, the choice among eligible formats and the sensitivity of that choice to individual measurements.
@@ -181,6 +234,7 @@ flowchart TD
 
 | Component | Implementation | Why it is used |
 |---|---|---|
+| Dependence audit | [NumPy and Python](triage/dependence.py), [SciPy and itertools](tests/test_dependence.py) | Binary searches count inclusive passes. Integer arithmetic handles tied thresholds and loss cutoffs. Exhaustive permutations and rectangular assignment independently test the bounds. |
 | Decision study | Python 3.13, [NumPy](triage/study.py), SciPy HiGHS | Vectorized selection keeps a million scenarios tractable. Linear programming checks the full weight region between grid points. |
 | Assay evidence | [openpyxl, NumPy and threadpoolctl](triage/measurement.py) | Read the archived workbook layout, profile the radius model and control BLAS threading during resampling. |
 | Transfer audit | [SciPy statistics](triage/transfer_checks.py) | Spearman correlation compares ranks across different units. Purification stages, kinetic components and studies stay separate. |
@@ -188,9 +242,9 @@ flowchart TD
 | Reproducibility | [uv and pinned Python packages](requirements.lock), unittest, Ruff, Git and [GitHub Actions](.github/workflows/verify.yml) | Run in an isolated environment, test identities and invariants, lint code and check the release alongside older workflows. |
 | Earlier evidence modules | [Gemmi and SciPy](triage/evidence.py), [scikit-learn](triage/binding.py) | Coordinate contacts and predictive baselines test what auxiliary evidence can support. They do not determine eligibility. |
 | Data integrity | [SQLite](triage/replay.py), [Polars or PyArrow, DuckDB](triage/operations.py) | Record each arrival once and query the resulting Parquet ledger independently of the writer. |
-| Optional orchestration | [Airflow](dags/triage_replay.py), [Nextflow DSL2](main.nf), [MLflow and boto3](triage/operations.py) | Exercise scheduling, cache reuse, experiment tracking and a local S3-compatible SeaweedFS round trip. These integrations are separate from the decision study. |
+| Optional orchestration | [Airflow](dags/triage_replay.py), [Nextflow DSL2](main.nf), [MLflow and boto3](triage/operations.py) | Exercise scheduling, cache reuse, experiment tracking and a local S3-compatible SeaweedFS round trip. The local tracking entry point disables MLflow telemetry before import. These integrations are separate from the decision study. |
 
-The core study uses Python. The Colab notebook is a dependency-free walkthrough of the original rules. No R runtime, GPU, paid API or cloud scheduler is required.
+GitHub Actions checks the Python suite and the offline atlas, plus separate Airflow, Nextflow and SeaweedFS jobs. Git tags identify the source behind each release. The core study uses Python. The Colab notebook is a dependency-free walkthrough of the original rules. No R runtime, GPU, paid API or cloud scheduler is required.
 
 ### Databases and datasets
 

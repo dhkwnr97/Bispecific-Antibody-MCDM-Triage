@@ -59,6 +59,8 @@ import sys,json
 from pathlib import Path
 p=Path(sys.argv[1])
 r=track(p.parent,{'data':'synthetic'},{'active':14},[p])
+from mlflow.environment_variables import MLFLOW_DISABLE_TELEMETRY
+assert MLFLOW_DISABLE_TELEMETRY.get()
 print(json.dumps(r))
 """
         result = subprocess.run(

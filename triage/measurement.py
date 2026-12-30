@@ -43,22 +43,8 @@ def metrics(d):
     return A.max(axis=1).T, (A / B.repeat(2, axis=1)).max(axis=1).T
 
 
-def analyze(raw, out, q, gates, values, external=None):
-    """Match all published results before emitting the additional statistics."""
-
-    def write(name, records):
-        save(out / (name + ".csv"), records)
-
-    snapshot = read(ROOT / "docs" / "study_inputs.csv")
-    for record in snapshot:
-        checked(raw / record["relative_path"], record["sha256"])
-    rows = read(raw / "assays.csv")
-    panel = decision.parse(rows)
-    require(set(panel) == set(decision.IDS), "Unexpected IDs")
-    require([admit(panel, n) for n in decision.IDS[4:]] == gates, "Admission mismatch")
-    q0, v0 = inputs(reduce_panel(panel))
-    require(np.allclose(q0, q) and np.allclose(v0, values), "Input summaries changed")
-    rng = np.random.default_rng(37)
+def refit(raw, panel, rng):
+    """Fit archived curves in their original order for both sensitivity analyses."""
     est, diagnostics, omitted = {}, [], {}
     with threadpool_limits(limits=1, user_api="blas"):
         for file, label, points in evidence.curves(raw):
@@ -96,6 +82,26 @@ def analyze(raw, out, q, gates, values, external=None):
                     at_omission_nM=v,
                 )
             )
+    return est, diagnostics, omitted
+
+
+def analyze(raw, out, q, gates, values, external=None):
+    """Match all published results before emitting the additional statistics."""
+
+    def write(name, records):
+        save(out / (name + ".csv"), records)
+
+    snapshot = read(ROOT / "docs" / "study_inputs.csv")
+    for record in snapshot:
+        checked(raw / record["relative_path"], record["sha256"])
+    rows = read(raw / "assays.csv")
+    panel = decision.parse(rows)
+    require(set(panel) == set(decision.IDS), "Unexpected IDs")
+    require([admit(panel, n) for n in decision.IDS[4:]] == gates, "Admission mismatch")
+    q0, v0 = inputs(reduce_panel(panel))
+    require(np.allclose(q0, q) and np.allclose(v0, values), "Input summaries changed")
+    rng = np.random.default_rng(37)
+    est, diagnostics, omitted = refit(raw, panel, rng)
     write("refits", diagnostics)
     require(len(est) == 42, "Expected 42 fits")
     old = json.loads((ROOT / "docs/repeatability.json").read_text())

@@ -39,6 +39,8 @@ def columnar(out):
 
 
 def track(out, params, metrics, files):
+    # Keep opt-in tracking local, including in the synthetic smoke test.
+    os.environ["MLFLOW_DISABLE_TELEMETRY"] = "true"
     from mlflow.tracking import MlflowClient
 
     base = out.resolve() / "mlflow"
@@ -53,7 +55,7 @@ def track(out, params, metrics, files):
             name, artifact_location=(base / "artifacts").as_uri()
         )
     )
-    rid = client.create_run(eid, run_name="v0.10.0").info.run_id
+    rid = client.create_run(eid, run_name="v0.11.0").info.run_id
     try:
         for k, v in params.items():
             client.log_param(rid, k, v)
