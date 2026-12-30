@@ -8,6 +8,18 @@ ROOT = Path(__file__).resolve().parents[1]
 AA = "ACDEFGHIKLMNPQRSTVWY"
 
 
+def snapshot_path(root, name):
+    """Resolve either spelling of the study directory without changing pinned hashes."""
+    folders = ("Madsen.et.al..2023.mAbs", "Madsen.et.al.2023.mAbs")
+    path = Path(name)
+    if path.parts[0] not in folders:
+        return root / path
+    matches = [root / d for d in folders if (root / d).is_dir()]
+    if len(matches) > 1:
+        raise ValueError("Ambiguous Madsen folders. Supply a snapshot with only one.")
+    return matches[0].joinpath(*path.parts[1:]) if matches else root / path
+
+
 def output_path(path, *inputs):
     target = Path(path).resolve()
     parts = [segment.casefold() for segment in target.parts]

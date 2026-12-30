@@ -1,5 +1,30 @@
 # Bispecific Antibody MCDM Triage
 
+**Which bispecific antibodies should get the next two experiments?** Screen a CSV against an explicit set of requirements, inspect missing evidence and rank only the candidates that qualify. The long-term research question is whether accounting for measurement uncertainty improves selection over simpler rules at the same budget across independent studies.
+
+## Try your own panel · v0.12.0
+
+From the repository root with Python 3.13, run the following examples. The panel command uses only the standard library. Choose a fresh output directory for each run.
+
+```bash
+python -m triage.panel examples/codv.csv --profile full --objective absolute --out local/full
+python -m triage.panel examples/codv.csv --profile reduced --objective absolute --out local/reduced
+python -m triage.panel examples/quality.csv --profile custom --config examples/quality.json --out local/quality
+```
+
+| Same 11 IL-4 × IL-13 constructs | Pass | Fail | Unknown | Two available slots |
+|---|---:|---:|---:|---|
+| Full requirements | 0 | 8 | 3 | Both open |
+| Explicitly reduced requirements | 3 | 8 | 0 | T1-12 and T1-14 |
+
+The [source table](https://doi.org/10.1080/19420862.2016.1162932) lacks CE monomer percentages and paired conditional affinities. Eight rows already fail a known gate. The reduced policy asks only about yield, SEC aggregation and two separate binding measurements. Yield alone picks the same two among the three eligible candidates. This retrospective exercise tests transfer of the input and decision rules. The effect of uncertainty on predictive performance remains open.
+
+**Start here** · [CSV templates, rules and mathematics](docs/PANELS.md) · [Evidence from eight papers](docs/PANEL_EVIDENCE.md) · [Full template](examples/full.csv) · [Column mapping](examples/quality.json)
+
+The original Colab and historical commands below retain the HER2 × PD-L1 analysis. The general CSV command uses point estimates. The curve-level uncertainty bounds remain specific to the archived FIDA experiment.
+
+## Original case study
+
 **Ten HER2 × PD-L1 formats. Two follow-up slots. Which binding requirement should decide who gets them?**
 
 A 5 nM ceiling selects **NHC-HER2 and CHC-HER2**. Preserving parental binding within twofold selects **NHC-PDL1 and CHC-PDL1**. No format meets both requirements. The change comes from the choice of reference, even with identical quality gates and equal weights.

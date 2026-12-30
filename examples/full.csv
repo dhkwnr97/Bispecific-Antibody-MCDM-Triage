@@ -1,0 +1,5 @@
+candidate_id,target_a,target_b,assay,yield_mg_L,ce_monomer_pct,sec_agg_pct,kd_a_nM,kd_a_with_b_nM,kd_b_nM,kd_b_with_a_nM,parent_a_id,parent_a_kd_nM,parent_b_id,parent_b_kd_nM
+Demo1,X,Y,FIDA,60,97,1,3,4,3,4,P1,2,P2,2
+Demo2,X,Y,FIDA,65,99,1,1,2,1,2,P3,0.5,P2,2
+Demo3,X,Y,FIDA,70,96,1.3,2,,1,1,P1,2,P2,2
+Demo4,X,Y,FIDA,50,97,2,6,7,2,3,P4,4,P2,2
