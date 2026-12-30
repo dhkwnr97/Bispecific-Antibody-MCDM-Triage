@@ -71,7 +71,7 @@ def run(out, raw=None, shared=None, track=False, seaweed=False):
     out = output_path(out, raw, shared)
     out.mkdir(parents=True, exist_ok=False)
     m = {
-        "version": "0.13.0",
+        "version": "0.13.1",
         "source": "historical" if raw else "synthetic",
         "environment": environment(),
     }
@@ -126,7 +126,7 @@ def run(out, raw=None, shared=None, track=False, seaweed=False):
         and p.suffix != ".sqlite"
     }
     dump(out / "COMPLETE.json", status)
-    print("v0.13.0 report and checksums ready", flush=True)
+    print("v0.13.1 report and checksums ready", flush=True)
     return m
 
 
