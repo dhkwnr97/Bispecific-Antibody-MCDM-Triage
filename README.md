@@ -2,6 +2,18 @@
 
 **Which bispecific antibodies should get the next two experiments?** Screen a CSV against an explicit set of requirements, inspect missing evidence and rank only the candidates that qualify. The long-term research question is whether accounting for measurement uncertainty improves selection over simpler rules at the same budget across independent studies.
 
+## One-year stability audit · v0.13.0
+
+**One of five biparatopic TNF constructs qualified.** Var27 had 73.13% monomer by SEC area after a year at 40 °C. A second slot stayed open. Including three single-epitope controls would also select Var22. With one eligible candidate, this panel cannot distinguish ranking methods after screening.
+
+[Read the evidence audit](docs/STABILITY.md) · [Inspect decisions](docs/stability/decisions.csv) · [Check endpoints](docs/stability/stability.csv)
+
+Replay with Python 3.13 and the standard library from the repository root.
+
+~~~bash
+python -m triage.stability --out local/stability
+~~~
+
 ## Try your own panel · v0.12.0
 
 From the repository root with Python 3.13, run the following examples. The panel command uses only the standard library. Choose a fresh output directory for each run.

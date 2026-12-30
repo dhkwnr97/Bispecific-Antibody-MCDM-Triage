@@ -312,7 +312,7 @@ def run(out, raw=None):
     dump(
         out / "COMPLETE.json",
         dict(
-            version="0.12.0",
+            version="0.13.0",
             arms_sha256=DIGEST,
             refit=bool(raw),
             files={f.name: sha(f) for f in sorted(out.iterdir())},
