@@ -369,7 +369,7 @@ def run(source, out, profile, objective=None, *, budget=2, config_path=None):
     out.mkdir(parents=True, exist_ok=False)
     path = out / "decisions.csv"
     save(path, result.pop("rows"), exclusive=True)
-    result.update(version="0.12.0", input_sha256=digest, decisions_sha256=sha(path))
+    result.update(version="0.13.0", input_sha256=digest, decisions_sha256=sha(path))
     dump(out / "COMPLETE.json", result)
     return result
 

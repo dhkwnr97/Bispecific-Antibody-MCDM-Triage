@@ -1,0 +1,42 @@
+{
+  "source_sha256": "7e3fc46df5d8ca218d961247e9f78f61fa1ebae591f408a6b57e98ea581b9919",
+  "table1": {
+    "absent": [
+      "T1-03"
+    ],
+    "blank_aggregate": 1,
+    "format_conflicts": [
+      "T1-04",
+      "T1-05"
+    ],
+    "formats": {
+      "Fab": 17,
+      "Ig": 128
+    },
+    "high_yield": 9,
+    "high_yield_low_aggregate": 0,
+    "high_yield_unresolved": 0,
+    "joint_zero_kd": 21,
+    "median_pM": {
+      "il13": 60.1,
+      "il4": 5.7
+    },
+    "median_yield_mg_L": 4.0,
+    "not_produced": 5,
+    "page_rows": [
+      47,
+      50,
+      48
+    ],
+    "positive_aggregate_with_yield_and_pair": 123,
+    "positive_pairs": 124,
+    "rows": 145,
+    "zero_aggregate": 15
+  },
+  "table2": {
+    "not_produced": 1,
+    "positive_pairs": 3,
+    "rows": 15,
+    "with_pair_and_tnf_ic50": 2
+  }
+}

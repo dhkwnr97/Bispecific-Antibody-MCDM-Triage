@@ -1,0 +1,12 @@
+panel,n,complete,pass,fail,unknown,selected,unused,boundary_tie,observed_40,selected_observed_40,mean_40,observed_30,selected_observed_30,mean_30
+biAb_TNF,5,5,1,4,0,Var27,1,False,5,1,73.129328,5,1,93.728763
+biAb_with_controls,8,8,4,4,0,Var22|Var27,0,False,8,2,77.474275,8,2,93.39126
+Fab-scFv-Fc,4,4,1,3,0,Var43,1,False,4,1,68.70063,4,1,86.314731
+HzATNP,9,8,8,0,1,Var5|Var7,0,False,9,2,82.24395,9,2,95.599333
+IgG,11,11,11,0,0,Var11|Var13,0,False,9,2,70.86297,11,2,96.232139
+biscFv,4,4,3,1,0,Var47|Var45,0,False,4,2,38.961549,4,2,81.062061
+biscFv-Fc,6,6,2,4,0,Var54|Var53,0,False,5,2,72.779202,6,2,88.075784
+diAb,8,8,2,6,0,Var62|Var61,0,False,7,1,,0,0,
+mAb-scFvbiAb,7,7,4,3,0,Var31|Var30,0,False,5,2,46.429602,5,2,88.065848
+scFv,5,0,0,0,5,,2,False,5,0,,5,0,
+scFv-scFv,11,10,10,0,1,Var64|Var69,0,False,11,2,72.745396,11,2,88.627042

@@ -1,5 +1,7 @@
 # Panel transfer and evidence audit
 
+See the [follow-up audit](STABILITY.md) for the two image tables, the three single-epitope controls inside the biAb label and the one-year outcomes. The counts below describe the earlier release.
+
 ## What v0.12.0 establishes
 
 The command can read different panels and report missing requirements without guessing an antibody's parent from its name. All measurements below come from previously published studies. Outcomes were visible during curation. This is a retrospective software and data-transfer check. Predictive superiority over a single metric, future lot performance and independent user usability remain untested.
