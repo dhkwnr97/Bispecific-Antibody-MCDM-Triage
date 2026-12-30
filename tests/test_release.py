@@ -19,7 +19,7 @@ class Release(unittest.TestCase):
             self.assertIn("Synthetic", (out / "report.html").read_text(encoding="utf8"))
             self.assertTrue((out / "COMPLETE.json").exists())
             self.assertEqual(
-                json.loads((out / "metrics.json").read_text())["version"], "0.13.0"
+                json.loads((out / "metrics.json").read_text())["version"], "0.13.1"
             )
             with self.assertRaises(FileExistsError):
                 pipeline.run(out)

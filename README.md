@@ -2,6 +2,18 @@
 
 **Which bispecific antibodies should get the next two experiments?** Screen a CSV against an explicit set of requirements, inspect missing evidence and rank only the candidates that qualify. The long-term research question is whether accounting for measurement uncertainty improves selection over simpler rules at the same budget across independent studies.
 
+## Does ranking beat a single measurement? · v0.13.1
+
+**The primary five-candidate panel gives no evidence of an advantage over SEC alone.** Both methods choose Var27. At 40 °C the selection exceeds a uniform one-slot draw by 2.06 percentage points in expected monomer area after a year. Screening accounts for the entire difference.
+
+A second panel exposes a failure. Among four eligible mAb-scFvbiAb candidates, all three rankings choose the lowest-performing pair, 15.72 percentage points below the uniform expectation. The analysis keeps both findings visible.
+
+[See the fixed-budget comparison](docs/BENCHMARK.md) · [Inspect every subset](docs/stability/subsets.csv) · [Check sensitivity to measurement error](docs/stability/envelope.csv)
+
+~~~bash
+python -m triage.benchmark --out local/benchmark
+~~~
+
 ## One-year stability audit · v0.13.0
 
 **One of five biparatopic TNF constructs qualified.** Var27 had 73.13% monomer by SEC area after a year at 40 °C. A second slot stayed open. Including three single-epitope controls would also select Var22. With one eligible candidate, this panel cannot distinguish ranking methods after screening.
