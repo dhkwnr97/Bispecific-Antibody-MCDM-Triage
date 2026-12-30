@@ -1,0 +1,11 @@
+{
+  "columns": {
+    "candidate_id": "Clone",
+    "sec_monomer_pct": "SEC monomer (%)",
+    "tagg_C": "Aggregation onset (C)"
+  },
+  "rules": {
+    "sec_monomer_pct": [95, 100, 1],
+    "tagg_C": [60, 80, 1]
+  }
+}

@@ -7,7 +7,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from . import decision, flow, operations
-from .io import ROOT, checked, dump, output_path, read, sha
+from .io import ROOT, checked, dump, output_path, read, sha, snapshot_path
 
 
 def environment():
@@ -38,7 +38,7 @@ def science(out, raw, shared, metrics):
     spec = json.loads(snapshot.read_text(encoding="utf8"))
     for key, root in [("raw", raw), ("shared", shared)]:
         for name, digest in spec[key].items():
-            checked(root / name, digest)
+            checked(snapshot_path(root, name), digest)
     metrics["snapshot_sha256"] = sha(snapshot)
     metrics["evidence"] = evidence.run(raw, out)
     fida = read(out / "fida_qc.csv")
@@ -71,7 +71,7 @@ def run(out, raw=None, shared=None, track=False, seaweed=False):
     out = output_path(out, raw, shared)
     out.mkdir(parents=True, exist_ok=False)
     m = {
-        "version": "0.11.0",
+        "version": "0.12.0",
         "source": "historical" if raw else "synthetic",
         "environment": environment(),
     }
@@ -126,7 +126,7 @@ def run(out, raw=None, shared=None, track=False, seaweed=False):
         and p.suffix != ".sqlite"
     }
     dump(out / "COMPLETE.json", status)
-    print("v0.11.0 report and checksums ready", flush=True)
+    print("v0.12.0 report and checksums ready", flush=True)
     return m
 
 

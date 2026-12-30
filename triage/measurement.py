@@ -8,7 +8,7 @@ from openpyxl import load_workbook
 from threadpoolctl import threadpool_limits
 
 from . import decision, evidence, uncertainty
-from .io import ROOT, checked, read, save
+from .io import ROOT, checked, read, save, snapshot_path
 from .study import (
     admit,
     axes,
@@ -93,7 +93,7 @@ def analyze(raw, out, q, gates, values, external=None):
 
     snapshot = read(ROOT / "docs" / "study_inputs.csv")
     for record in snapshot:
-        checked(raw / record["relative_path"], record["sha256"])
+        checked(snapshot_path(raw, record["relative_path"]), record["sha256"])
     rows = read(raw / "assays.csv")
     panel = decision.parse(rows)
     require(set(panel) == set(decision.IDS), "Unexpected IDs")
@@ -111,7 +111,9 @@ def analyze(raw, out, q, gates, values, external=None):
             "Published bootstrap outcomes changed",
         )
 
-    sizing = raw / "Madsen.et.al..2023.mAbs/Raw_data/FIDA_complex_sizing.xlsx"
+    sizing = snapshot_path(
+        raw, "Madsen.et.al.2023.mAbs/Raw_data/FIDA_complex_sizing.xlsx"
+    )
     wb = load_workbook(sizing, read_only=True, data_only=True)
     size = {}
     for line in list(wb["Data"].values)[2:]:

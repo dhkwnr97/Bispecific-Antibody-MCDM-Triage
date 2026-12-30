@@ -10,7 +10,7 @@ from scipy.spatial import cKDTree
 
 from legacy import review
 
-from .io import ROOT, checked, read, save
+from .io import ROOT, checked, read, save, snapshot_path
 
 # Explicit sequence windows for these chains only. Do not transfer offsets to other antibodies.
 LIGHT = [(27, 32), (50, 52), (89, 97)]
@@ -69,7 +69,9 @@ def coords(p):
 
 def curves(raw):
     for p in sorted(
-        (raw / "Madsen.et.al..2023.mAbs/Raw_data").glob("FIDA_affinity*.xlsx")
+        snapshot_path(raw, "Madsen.et.al.2023.mAbs/Raw_data").glob(
+            "FIDA_affinity*.xlsx"
+        )
     ):
         wb = load_workbook(p, read_only=True, data_only=True)
         try:

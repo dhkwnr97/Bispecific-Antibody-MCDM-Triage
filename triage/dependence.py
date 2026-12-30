@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .io import ROOT, checked, dump, output_path, read, save, sha
+from .io import ROOT, checked, dump, output_path, read, save, sha, snapshot_path
 from .study import caps, kd, names, refs, require
 
 N = 2000
@@ -82,7 +82,7 @@ def historical(raw):
     from .measurement import refit
 
     for s in read(ROOT / "docs" / "study_inputs.csv"):
-        checked(raw / s["relative_path"], s["sha256"])
+        checked(snapshot_path(raw, s["relative_path"]), s["sha256"])
     est, _, _ = refit(raw, parse(read(raw / "assays.csv")), np.random.default_rng(37))
     require(len(est) == 42, "Incomplete curve set")
     rows, paired = [], []
@@ -312,7 +312,7 @@ def run(out, raw=None):
     dump(
         out / "COMPLETE.json",
         dict(
-            version="0.11.0",
+            version="0.12.0",
             arms_sha256=DIGEST,
             refit=bool(raw),
             files={f.name: sha(f) for f in sorted(out.iterdir())},

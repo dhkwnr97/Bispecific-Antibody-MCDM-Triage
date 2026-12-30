@@ -59,12 +59,12 @@ def render(out, m):
         <h2>What to verify next</h2><p>NHC-HER2 misses a stricter 4 nM limit. CHC-HER2 misses a stricter 1% SEC limit. Recheck both margins in independent lots and review simultaneous binding alongside parent controls.</p>
         <p>Madsen et al., mAbs (2023), DOI 10.1080/19420862.2023.2189432, Tables 1–3. The main decisions use published values. The repeatability analysis uses refitted FIDA curves.</p>"""
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bispecific Antibody MCDM Triage | v0.11.0</title>
+    <title>Bispecific Antibody MCDM Triage | v0.12.0</title>
     <style>body{{margin:auto;max-width:990px;padding:4vw;color:#18384a;background:#fbfcfd;font:16px/1.7 system-ui,sans-serif;word-break:keep-all}}
     h1{{font-size:clamp(25px,4vw,38px);line-height:1.2}}h2{{margin:1.5em 0 .5em;font-size:21px}}small,strong{{color:#04685a}}
     section{{display:grid;gap:1em;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}}article{{background:#16364d;color:white;border-radius:9px;padding:20px}}article+article{{background:#126459}}
     b{{display:block;font-size:21px;margin:.35em 0}}div{{overflow:auto}}table{{border-collapse:collapse;text-align:left;width:100%;font-size:14px}}th,td{{padding:8px;border-bottom:1px solid #ccdae0;white-space:nowrap}}th{{background:#edf3f5}}p,li{{font-size:15px}}@media print{{body{{padding:0}}h2,tr,article{{break-inside:avoid}}article{{color:#18384a;background:white!important;border:1px solid}}}}</style>
-    <header><small>v0.11.0 &nbsp; / &nbsp; HER2 × PD-L1 &nbsp; / &nbsp; {mode}</small><h1>Bispecific Antibody MCDM Triage</h1></header>
+    <header><small>v0.12.0 &nbsp; / &nbsp; HER2 × PD-L1 &nbsp; / &nbsp; {mode}</small><h1>Bispecific Antibody MCDM Triage</h1></header>
     <section><article>Absolute · up to 5 nM<b>{names(d["absolute"]["selected"])}</b>Meet a common binding target</article>
     <article>Relative · up to 2×<b>{names(d["relative"]["selected"])}</b>Preserve parental binding</article></section>
     <p>Eligible under both rules · {names(d["both"])}. Each rule allocates up to two follow-up slots. Clinical outcomes remain unknown.</p>
