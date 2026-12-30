@@ -1,0 +1,8 @@
+policy,cap,admitted,legacy,fixed
+absolute,4,B,B,B
+absolute,5,AB,AB,AB
+absolute,23,ABCD,AB,AC
+absolute,25,ABCD,AC,AC
+relative,1.5,CD,CD,CD
+relative,2,CD,CD,CD
+relative,3,ACD,CD,CD

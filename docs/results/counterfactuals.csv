@@ -1,0 +1,17 @@
+policy,cap,sec,id,cap_increase,sec_increase_pp,selected_after_relaxation
+absolute,5,2,NHC-HER2,0,0,True
+absolute,5,2,CHC-HER2,0,0,True
+absolute,5,2,NHC-PDL1,12.899999999999999,0,True
+absolute,5,2,CHC-PDL1,17.3,0,False
+absolute,4,1,NHC-HER2,0.5,0,True
+absolute,4,1,CHC-HER2,0,0.8,True
+absolute,4,1,NHC-PDL1,13.899999999999999,0,True
+absolute,4,1,CHC-PDL1,18.3,0.10000000000000009,False
+relative,2,2,NHC-HER2,0.3333333333333335,0,False
+relative,2,2,CHC-HER2,4.333333333333333,0,False
+relative,2,2,NHC-PDL1,0,0,True
+relative,2,2,CHC-PDL1,0,0,True
+relative,1.5,1,NHC-HER2,0.8333333333333335,0,True
+relative,1.5,1,CHC-HER2,4.833333333333333,0.8,False
+relative,1.5,1,NHC-PDL1,0.0,0,True
+relative,1.5,1,CHC-PDL1,0.0,0.10000000000000009,True

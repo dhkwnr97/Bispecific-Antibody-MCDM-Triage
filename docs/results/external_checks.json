@@ -1,0 +1,17 @@
+{
+  "FX_ternary_over_binary": 1.0161290322580647,
+  "IGG1_rho_Tm1_loss40": 0.14285714285714288,
+  "biphasic_FIX": "no scalar ratio",
+  "cell_EC50_max_min": 714.8288973384031,
+  "format_count": 8,
+  "rho_worst_vs_cell": 0.2142857142857143,
+  "thermal_mAb_rho_Tm1_HMW40": 0.13333333333333333,
+  "thermal_mAb_rho_Tm1_loss40": 0.3,
+  "top2_overlap": 1,
+  "within_valency_n": {
+    "1+1": 3,
+    "2+1": 3,
+    "2+2": 2
+  },
+  "worst_BLI_max_min": 1.348432055749129
+}

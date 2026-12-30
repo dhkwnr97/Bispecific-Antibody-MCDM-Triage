@@ -10,7 +10,78 @@ A 5 nM ceiling selects **NHC-HER2 and CHC-HER2**. Preserving parental binding wi
 
 **Try it.** In Colab, choose **Runtime → Run all**. In the last code cell, lower the absolute limit to 4 nM. Only CHC-HER2 remains under that rule. Now lower the SEC limit to 1% as well. Both slots stay open. The notebook uses derived summaries of published measurements and runs without downloads, package installation or a GPU. The full analysis also covers raw titrations, structural contacts and independent model evaluations.
 
-## From measurements to a decision
+## What changes a decision? · v0.10.0
+
+**The source of uncertainty depends on the binding requirement.** At 5 nM the two slots depend entirely on eligibility. At 25 nM four formats qualify and the preferred pair depends on the trade-offs. This release separates the admission rule, the choice among eligible formats and the sensitivity of that choice to individual measurements.
+
+[Download the offline decision atlas](https://raw.githubusercontent.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/main/docs/atlas.html) · [Methods and evidence](docs/STUDY.md) · [Paired contrasts](docs/results/contrasts.csv) · [Reproducibility checks](docs/results/uncertainty.csv)
+
+Save the HTML file and open it locally. Try 23 and 25 nM at 2% SEC. Both settings admit the same four formats. In the earlier formula the eligibility limit also divided the binding score, shifting second place from CHC-HER2 to NHC-PDL1 at 24.176 nM. Freezing the scoring scales keeps NHC-PDL1 second at both limits. The limits illustrate how the algorithm responds to policy changes.
+
+### Run the study
+
+With the [local environment](#run-locally) installed, run the following command in the repository root. Choose an unused output directory.
+
+```bash
+python -m triage.study --out local/decision-010
+```
+
+| Question | Inputs and method | Outputs |
+|---|---|---|
+| Who qualifies? | [Ten derived rows](docs/panel.csv) with margins, observed-condition counts and worst binding values. Preserve missing evidence. Evaluate each requirement independently. | `eligibility.csv`, `counterfactuals.csv` |
+| Who should go first? | Hold scoring scales fixed. Enumerate pairs. Solve for a common feasible weight vector and evaluate worst-case regret at the vertices. | `thresholds.csv`, `ranks.csv`, [`pairs.csv`](docs/results/pairs.csv) |
+| Which observations deserve scrutiny? | Optional historical run with four titration workbooks, a separate complex-sizing workbook and the assay table. Refit, omit one concentration at a time, then perturb each curve across shared draws. | `refits.csv`, `contrasts.csv`, `directional_contrast.csv`, `sizing.csv`, `redraw.csv`, `uncertainty.csv` |
+
+Every successful run writes `COMPLETE.json` with output hashes. The [historical instructions](docs/STUDY.md) explain the optional inputs and the external table checks. The original Colab and `python -m triage` retain the earlier scoring policy for reproducibility.
+
+### What the measurements show
+
+- **Binding context.** For NHC-HER2, apparent PD-L1 KD rises from 0.423 to 0.675 nM with HER2 present. The ratio is 1.595 (technical 95% interval 1.388–1.855). Nine of nine complete formats have a larger shift ratio in the PD-L1 labeling direction. Antigen identity and labeling direction remain confounded.
+- **Preference uncertainty.** At 25 nM with each weight at least 0.1, only two pairs can be optimal. NHC-HER2 belongs to both. Removing the lower bound permits all six pairs. A grid win count and a minimax decision answer different questions.
+- **Measurement sensitivity.** At 5 nM, reassigning the NHC-HER2 single-antigen HER2 draws changes the legacy shortlist in 18.50% of comparisons. At twice the parental value the largest rate is 10.83% for the shared PD-L1 sdAb-Fc parent. These rates do not predict the benefit of a new experiment.
+
+### From a trace to a shortlist
+
+**1. Fit and separate two sources of binding loss.** For concentration $x$, fit free and bound radii $a,b$ and apparent dissociation constant $K$ to the concentration means. A one-dimensional search over $h$ leaves an ordinary least-squares fit at each step.
+
+$$
+R(x)=a+(b-a)\frac{x}{x+h},\qquad K=h\,a/b.
+$$
+
+With the same labeled antigen, let $K_0$ be the single-antigen fit, $K_1$ the fit with the other antigen present and $P$ the matched parental fit. This identity separates the starting difference from the conditional shift.
+
+$$
+\log_2(K_1/P)=\log_2(K_0/P)+\log_2(K_1/K_0).
+$$
+
+For NHC-HER2 on PD-L1, the baseline ratio of 1.312 and the conditional ratio of 1.595 multiply to 2.092 before rounding. We report these terms separately to avoid counting the same loss twice. A change in apparent radius from a separate sizing run is supporting evidence.
+
+**2. Admit before scoring.** Take the maximum $t_i$ across four measured conditions, either in nM or after dividing each condition by its matched parent. Eligibility requires complete measurements, all three quality checks and $t_i\le T$. A known failure takes precedence over any remaining unknowns. Missing evidence alone puts a candidate on hold.
+
+**3. Fix the scale, then vary the preference.** Let $Y,C,S$ be yield in mg/L, CE monomer percent and SEC aggregate percent. Clip each coordinate to $[0,1]$. The illustrative scoring anchor $L$ is 25 nM or 3-fold even when the admission limit $T$ changes.
+
+$$
+u_i=\operatorname{clip}\left(\left[1-\frac{40}{Y_i},\frac{C_i-95}{5},1-\frac{S_i}{2},1-\frac{t_i}{L}\right],0,1\right).
+$$
+
+For two admitted formats in pair $A$, define $U_A=\sum_{i\in A}u_i$. Both slots count equally. A pair is possible if **one** weight vector makes it at least as good as every competing pair. We check feasibility with a linear program. The largest regret occurs at a vertex of the weight region because each competing difference is linear.
+
+$$
+W_f=\{w:\sum_j w_j=1,\ w_j\ge f\},\qquad
+R(A)=\max_{w\in W_f}\max_B w^\top(U_B-U_A).
+$$
+
+At 25 nM with $f=0.1$, the two HER2 scaffolds win 43 of 84 grid settings. The NHC pair wins 41 but has smaller maximum regret (0.358 vs. 0.452). Use frequency for a declared distribution of preferences and regret for protection against its worst permitted choice. When fewer than two qualify, leave the unused slots open.
+
+**4. Quantify disagreement.** Resample readings within each curve and concentration. Reuse a parental draw wherever that parent appears. Cross 2,000 technical draws with three limits and 84 weight vectors per policy. Let $p_s$ be the frequency of unordered shortlist $s$, including empty or partial sets.
+
+$$
+D=\Pr(S_1\ne S_2)=1-\sum_s p_s^2.
+$$
+
+Here $S_1,S_2$ are independent draws from that finite scenario distribution. At the 2-fold limit, two draws disagree 28.95% of the time. Functional ANOVA attributes 13.07 percentage points to measurement, 3.99 to weights and 11.89 to their interaction. This differs from matching a single published shortlist. No scenario frequency measures clinical success.
+
+## Baseline decision rule · v0.9.0
 
 [Madsen et al., mAbs (2023), Tables 1–3](https://doi.org/10.1080/19420862.2023.2189432) report measurements for two IgG scaffolds and five fusion layouts. This project reanalyzes those data using multi-criteria decision making (MCDM). The output is a shortlist for follow-up. The exploratory cutoffs do not establish product specifications or clinical efficacy.
 
@@ -106,19 +177,20 @@ flowchart TD
 | `replay/inbox/01.csv` through `06.csv` | Validate, quarantine, deduplicate and reconcile | `replay/ledger.sqlite` → `replay/timeline.json` → `events.parquet` |
 | Verified metrics and event history | Render the report and record file hashes | `metrics.json`, `report.html`, `COMPLETE.json` |
 
-### Technical stack and tools used
+### Where each tool earns its place
 
-| Layer | Tools | What ran |
+| Component | Implementation | Why it is used |
 |---|---|---|
-| Analysis | Python 3.13, uv, NumPy, SciPy, openpyxl, Gemmi | Spreadsheet parsing, curve fitting, bootstrap replay and coordinate analysis |
-| Learning | scikit-learn | Extra Trees, logistic regression and ridge regression with explicit baselines |
-| Data checks | SQLite, Polars or PyArrow, Parquet, DuckDB | Transactional receipts and event reconciliation. The historical run used PyArrow and CI exercises Polars. |
-| Scheduling | [Apache Airflow](dags/triage_replay.py) | Six dated DAG tests. Batch 3 was quarantined and batch 5 was a duplicate. Active rows progressed through 4, 9, 9, 11, 11 and 14. |
-| Workflow | [Nextflow DSL2](main.nf) | Two policy tasks and one reconciliation task. The resume test requires all three cache hits. |
-| Tracking and storage | [MLflow and SeaweedFS](triage/operations.py), boto3 | Local SQLite tracking with artifact checks. A separate loopback S3 test verifies two round trips of the synthetic event table. |
-| Reproduction | [GitHub Actions](.github/workflows/verify.yml), unittest, Jupyter | Four isolated CI jobs, notebook output checks and additional local tests against the historical snapshot |
+| Decision study | Python 3.13, [NumPy](triage/study.py), SciPy HiGHS | Vectorized selection keeps a million scenarios tractable. Linear programming checks the full weight region between grid points. |
+| Assay evidence | [openpyxl, NumPy and threadpoolctl](triage/measurement.py) | Read the archived workbook layout, profile the radius model and control BLAS threading during resampling. |
+| Transfer audit | [SciPy statistics](triage/transfer_checks.py) | Spearman correlation compares ranks across different units. Purification stages, kinetic components and studies stay separate. |
+| Interactive review | [HTML, SVG and JavaScript](docs/atlas.html), [Node.js](tests/check_atlas.cjs) | The offline page makes thresholds inspectable without a server. Node tests the actual page logic at boundaries. |
+| Reproducibility | [uv and pinned Python packages](requirements.lock), unittest, Ruff, Git and [GitHub Actions](.github/workflows/verify.yml) | Run in an isolated environment, test identities and invariants, lint code and check the release alongside older workflows. |
+| Earlier evidence modules | [Gemmi and SciPy](triage/evidence.py), [scikit-learn](triage/binding.py) | Coordinate contacts and predictive baselines test what auxiliary evidence can support. They do not determine eligibility. |
+| Data integrity | [SQLite](triage/replay.py), [Polars or PyArrow, DuckDB](triage/operations.py) | Record each arrival once and query the resulting Parquet ledger independently of the writer. |
+| Optional orchestration | [Airflow](dags/triage_replay.py), [Nextflow DSL2](main.nf), [MLflow and boto3](triage/operations.py) | Exercise scheduling, cache reuse, experiment tracking and a local S3-compatible SeaweedFS round trip. These integrations are separate from the decision study. |
 
-Airflow schedules work. The [ingestion code](triage/replay.py) enforces checksums, ordering and transaction rules. The project demonstrates a bounded replay on one host. It has no live instrument feed.
+The core study uses Python. The Colab notebook is a dependency-free walkthrough of the original rules. No R runtime, GPU, paid API or cloud scheduler is required.
 
 ### Databases and datasets
 
@@ -157,6 +229,6 @@ uv run --no-sync python -m triage --out local/demo --track
 uv run --no-sync python -m triage.explore --out local/explorer.html
 ```
 
-Open `local/demo/report.html` or `local/explorer.html`. The synthetic example tests software behavior. Use the notebook above for the historical shortlist. The full historical analysis requires separately obtained source files and a matching transcription. The repository distributes code, aggregate evidence and the reduced decision exercise. Source data, sequences and individual predictions remain local.
+Open `local/demo/report.html` or `local/explorer.html`. The synthetic example tests software behavior. Use the notebook above for the historical shortlist. The full historical analysis requires separately obtained source files and a matching transcription. The repository distributes code, derived decision inputs, contrast summaries and aggregate evidence. Source data, sequences and individual predictions remain local.
 
 [Historical runbook](docs/RUNBOOK.md) · [Source attribution](legacy/SOURCES.md) · [Input hashes](docs/snapshot.json) · [Development record](docs/PLAN.md)
