@@ -2,7 +2,19 @@
 
 **Which two antibodies would you advance, and could measurement variation change the shortlist?** Give the tool one CSV of comparable candidates. It screens the panel, ranks qualifiers and explains each selection in a local HTML report.
 
-## Research preview · What changed the second pick?
+## v0.14.0 · What changed the second pick?
+
+**At a budget of two, thermal priority increased the mean one-year monomer area by 11.61 percentage points at 40 °C across four panels.** The same comparison at 30 °C gave +1.67 points. Each panel has equal weight. The four panels include a control group and come from one retrospective study.
+
+| Panel | Qualifiers | Original pair | Thermal pair | Reference | Thermal priority | Change at 40 °C |
+|---|---:|---|---|---:|---:|---:|
+| mAb-scFvbiAb | 4 | Var31, Var30 | Var34, Var33 | 46.43% | 77.87% | **+31.44 pp** |
+| biscFv | 3 | Var47, Var45 | Var48, Var47 | 38.96% | 53.96% | **+15.00 pp** |
+| scFv-scFv | 10 | Var64, Var69 | Same | 72.75% | 72.75% | 0.00 pp |
+| HzATNP controls | 8 | Var5, Var7 | Same | 82.24% | 82.24% | 0.00 pp |
+| Equal-panel mean | | | | **60.10%** | **71.71%** | **+11.61 pp** |
+
+### The biological signal
 
 Two candidates had higher initial purity and aggregation onset than both alternatives, yet gave the lowest mean monomer area of the six possible pairs after storage. No adjustment of positive weights could reverse that ordering. **Excess fragment area accounted for 83% of the gap from a random pair** in this panel.
 
@@ -10,7 +22,43 @@ The benchmark compares a rule using the first thermal transition (Tm1) with Baye
 
 ![Retrospective comparison of the reference and thermal priority rules across four panels](docs/thermal_summary.svg)
 
-The two gains are exploratory. Sorting by Tm1 alone matched both gains but changed the other two shortlists. The rule was designed after inspecting this study, so the held-out fits do not establish independent validation.
+Initial size-exclusion chromatography (SEC) captures purity. Aggregation onset (Tagg) describes when aggregation starts under thermal stress. Neither directly measures later fragmentation. The first thermal transition can flag a different liability. In the first panel, fragments accounted for 13.05 points and soluble aggregates for 2.67 points of the 15.72-point shortfall. These are relative chromatogram areas. They cannot identify a causal cleavage mechanism or absolute mass recovery.
+
+### From measurements to a decision
+
+1. Take the median of each supplied measurement. Keep candidates with SEC monomer $s_i\ge95$ percent and Tagg $t_i\ge60$ °C. Leave unfilled slots open.
+2. Scale both margins to the targets of 100% and 80 °C. The reference gives them equal weight.
+
+$$
+S_i=\frac12\left[\min\left(1,\frac{s_i-95}{5}\right)+\min\left(1,\frac{t_i-60}{20}\right)\right].
+$$
+
+3. If all potential qualifiers have a resolved first transition, set $R_i=1$ when Tm1 is at least 60 °C and $R_i=0$ otherwise. If any Tm1 is missing or crosses the boundary, set $R_i=0$ for the entire panel. Rank by decreasing $(R_i,S_i)$, comparing the band first and then the score. Candidate ID makes exact ties reproducible.
+4. Check each row at its least and most favorable measurement bounds, allowing every cutoff tie. Report whether membership is necessary, possible, excluded or unknown. A single observation stays fixed. These labels are conditional on the supplied ranges.
+5. In the retrospective benchmark, hold the budget and eligible pool fixed. Compare observed mean monomer area of the chosen sets $A$ and $B$ in percentage points.
+
+$$
+\Delta=\frac{1}{k}\left(\sum_{i\in A}y_i-\sum_{i\in B}y_i\right),\qquad |A|=|B|=k.
+$$
+
+### Model comparison
+
+| Mean gain over the reference at 40 °C | SEC and Tagg | With measured Tm1 |
+|---|---:|---:|
+| Bayesian linear shrinkage | +3.05 pp | +10.67 pp |
+| Hierarchical Bayesian regression | −0.70 pp | +10.67 pp |
+| Gaussian process | −1.51 pp | +9.91 pp |
+| One-unit Bayesian neural network | −0.70 pp | +10.22 pp |
+| Automatic rule | 0.00 pp | **+11.61 pp** |
+
+The fitted models hold out the test format. The automatic rule has no fitted coefficients. Sorting by Tm1 alone matched both gains but changed the other two shortlists. The rule was designed after inspecting this study, so the held-out fits do not establish independent validation. Both hierarchical predictive intervals include zero.
+
+<details>
+<summary>Where screening and ranking differ</summary>
+
+The original five-candidate TNF panel left a single qualifier. The +2.06 pp benefit over a uniform draw came entirely from screening. In a separate retrospective check on [Wilkinson et al.](https://doi.org/10.1371/journal.pone.0260954), the reference selected a pair averaging 94.00% monomer at day 14 versus 94.46% for a uniform pair. Only one of five [Kaur et al.](https://doi.org/10.1136/jitc-2024-011323) constructs qualified. Neither study was used to fit or validate the new thermal rule. Across 21 overlapping budgets at 40 °C, the rule improved nine, matched ten and decreased two by less than 0.20 pp.
+
+</details>
 
 ### Try the automatic workflow
 
@@ -25,6 +73,33 @@ Open the printed report path. The [synthetic example](examples/thermal.csv) sele
 For your own panel, provide `candidate_id`, `sec_monomer_pct` and `tagg_C`. Add `tm1_C` when measured. Separate repeats with `|` in one cell. The tool uses measured Tm1 only when all possible qualifiers have an unambiguous band. Otherwise it falls back to the reference for the entire panel and explains why. No model selection, sequence lookup or configuration file is required.
 
 [Read the methods and limits](docs/THERMAL.md) · [Review every comparison](docs/thermal/transfer.csv) · [Check predictive uncertainty](docs/thermal/contrast.csv) · [Inspect the code](research/v014/transfer.py)
+
+### Input and output contract
+
+Use one UTF-8 CSV per comparable panel. Keep targets, assay protocol, format, formulation and purification stage consistent. Use one unique candidate ID per row. Leave unavailable measurements blank. No antibody sequences, PDB files or training data are required.
+
+~~~csv
+candidate_id,sec_monomer_pct,tagg_C,tm1_C
+Lead-A,99.6,70,53|54|55
+Lead-B,99.1,68,65|66|67
+Lead-C,97.1|97.3|97.5,65,62
+Lead-D,96.8|97.1|97.4,65,63
+~~~
+
+| Input | Unit | What happens if a value is missing? |
+|---|---|---|
+| `candidate_id` | Unique text | The file is rejected. |
+| `sec_monomer_pct` | Initial SEC monomer, 0–100% | Required header. The row cannot qualify. |
+| `tagg_C` | Aggregation onset, °C | Required header. The row cannot qualify. |
+| `tm1_C` | First thermal transition, °C | Optional. The panel may revert to reference scoring. |
+
+| File in the new run directory | What the user gets |
+|---|---|
+| `report.html` | Offline shortlist, slot explanations, alternatives and measurements worth checking |
+| `decisions.csv` | Every candidate, screen status, measurement ranges, rank, membership and selection |
+| `COMPLETE.json` | Applied rule, fallback reason, ignored columns, budget, selected IDs and SHA-256 checksums |
+
+The tool supports experimental planning. It does not predict clinical efficacy. For the data source and reuse terms, see [Condado-Morales et al., Dataset S2](https://doi.org/10.1080/19420862.2024.2403156) and the [derived-data notice](docs/THERMAL.md#reproduce).
 
 <details>
 <summary>Earlier reference study · v0.13.1</summary>

@@ -323,7 +323,7 @@ def run(out, raw=None, external=None):
     dump(
         out / "COMPLETE.json",
         dict(
-            version="0.13.1",
+            version="0.14.0",
             refit=bool(raw),
             external=bool(external),
             panel=sha(summary),

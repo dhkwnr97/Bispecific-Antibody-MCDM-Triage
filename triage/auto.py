@@ -281,7 +281,7 @@ aside{{border-left:4px solid #d9a040;padding:3px 18px;background:#fff6df}}footer
 <tbody>{"".join(map(line, rows))}</tbody></table></section>
 <p>Green rows are selected. Gates require SEC ≥ 95% and Tagg ≥ 60 °C. The score averages the capped fractions of each margin to 100% and 80 °C. Tm1 never changes eligibility.</p>
 <p>The decision uses medians. Necessary means selected under every allowed combination of observed ranges and ties. Possible means selected under some. Unknown indicates incomplete screening. A single reading is held fixed. Ranges are descriptive, not confidence intervals.</p>
-<footer>Research preview · One comparable panel · No imputed measurements or efficacy predictions.<br>Input SHA-256 · {result["input_sha256"]}</footer></html>"""
+<footer>Retrospective research · One comparable panel · No imputed measurements or efficacy predictions.<br>Input SHA-256 · {result["input_sha256"]}</footer></html>"""
 
 
 def run(source, out=None, budget=2):
@@ -295,7 +295,7 @@ def run(source, out=None, budget=2):
     else:
         out = output_path(out, source)
         out.mkdir(parents=True, exist_ok=False)
-    result.update(input_sha256=digest, policy="thermal-preview-1")
+    result.update(input_sha256=digest, policy="thermal-priority-1", version="0.14.0")
     (out / "report.html").write_text(report(result), encoding="utf8")
     save(out / "decisions.csv", result["rows"], exclusive=True)
     result.update(

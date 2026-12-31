@@ -64,7 +64,7 @@ article{background:#183b54;border-radius:16px;color:white;padding:22px}article+a
 h2{font-size:18px;margin:0 0 17px}article b{display:block;font-size:24px;min-height:76px;line-height:1.5}article p{margin:14px 0 0;font-size:14px}
 aside{padding:18px 0;margin-bottom:20px;border-bottom:1px solid #cad7da}footer{font-size:14px}details{margin:14px 0}summary{cursor:pointer;font-weight:650}
 </style>
-<main><header><b>Bispecific Antibody MCDM Triage · 0.13.1</b><span>@SOURCE@</span></header>
+<main><header><b>Bispecific Antibody MCDM Triage · 0.14.0</b><span>@SOURCE@</span></header>
 <h1>Which two formats merit follow-up?</h1>
 <p>Compare two binding rules across ten HER2 × PD-L1 formats under the same quality thresholds.</p>
 <form id="controls">

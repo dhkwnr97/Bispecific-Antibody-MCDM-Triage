@@ -1,6 +1,6 @@
 # Can a thermal measurement improve a two-slot shortlist?
 
-**Research preview.** Two screening measurements can agree completely and still rank the least stable pair first. Adding the measured first thermal transition (Tm1) changed two of four competitive shortlists with complete inputs and follow-up. Both changed pairs retained more monomer after storage. A small deterministic rule captured the improvements and preserved the other two shortlists. These are development results from one published study.
+**Retrospective research.** Two screening measurements can agree completely and still rank the least stable pair first. Adding the measured first thermal transition (Tm1) changed two of four competitive shortlists with complete inputs and follow-up. Both changed pairs retained more monomer after storage. A small deterministic rule captured the improvements and preserved the other two shortlists. These are development results from one published study.
 
 ## Use the tool
 
