@@ -1,6 +1,6 @@
 # Antibody Triage for desktop assistants
 
-Get the files under **Assets** on the [v0.14.1 release page](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/tag/v0.14.1). The GitHub source archives are for developers. Download `example.csv` and just one of the three packages. Try the synthetic panel before using your own data.
+Get the files under **Assets** on the [v1.0.0 release page](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/tag/v1.0.0). The GitHub source archives are for developers. Download `example.csv` and just one of the three packages. Try the synthetic panel before using your own data.
 
 ## ChatGPT
 

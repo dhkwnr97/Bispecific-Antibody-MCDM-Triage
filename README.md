@@ -2,23 +2,47 @@
 
 **Which two antibodies would you advance, and could measurement variation change the shortlist?** Give the tool one CSV of comparable candidates. It screens the panel, ranks qualifiers and explains each selection in a local HTML report.
 
-## Start here · v0.14.1
+## When to use Antibody Triage
 
-Try [example.csv](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v0.14.1/example.csv) first. Choose the file for your app **once**. The same screening code runs in every package. There is no model menu.
+Use it after initial purification, when your team can afford to follow up only a few candidates from a comparable panel. It answers three questions. Which candidates clear both quality gates? Which ones fit the budget? Could plausible measurement variation change the last pick?
+
+**In a seven-candidate case study, the revised shortlist retained 77.87% mean monomer area after one year at 40 °C, up from 46.43%.** Both shortlists used two slots. Across the four panels evaluated below, the mean gain was 11.61 percentage points. These results come from one retrospective study. They do not establish prospective shelf life, binding potency or clinical performance.
+
+![One-year monomer area for the reference and thermal priority shortlists in four panels](docs/thermal_summary.svg)
+
+## Start here · v1.0.0
+
+Try [example.csv](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v1.0.0/example.csv) first. Choose the file for your app **once**. The same screening code runs in every package. There is no model menu.
 
 | Where you work | Download | First step |
 |---|---|---|
-| ChatGPT with plugin import, Codex or Claude Code | [antibody-triage.zip](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v0.14.1/antibody-triage.zip) | In ChatGPT web, open Plugins and choose Add ZIP file if available. For coding clients see the [setup guide](docs/DESKTOP.md). |
-| Claude Desktop | [antibody-triage.mcpb](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v0.14.1/antibody-triage.mcpb) | Install the extension, choose a dedicated folder and put the CSV there. |
-| Terminal or local MCP client | [triage.pyz](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v0.14.1/triage.pyz) | Run `python triage.pyz --demo` in the download directory. |
+| ChatGPT with plugin import, Codex or Claude Code | [antibody-triage.zip](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v1.0.0/antibody-triage.zip) | In ChatGPT web, open Plugins and choose Add ZIP file if available. For coding clients see the [setup guide](docs/DESKTOP.md). |
+| Claude Desktop | [antibody-triage.mcpb](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v1.0.0/antibody-triage.mcpb) | Install the extension, choose a dedicated folder and put the CSV there. |
+| Terminal or local MCP client | [triage.pyz](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v1.0.0/triage.pyz) | Run `python triage.pyz --demo` in the download directory. |
 
 > Use Antibody Triage on example.csv. Pick two candidates, explain whether the second pick could change, and give me the report and decision table.
 
 **Expected answer** · Lead-B and Lead-C. The supplied measurement ranges allow Lead-D to replace Lead-C. Open `report.html` for the explanation, `decisions.csv` for every candidate and `COMPLETE.json` for the decision record and file hashes.
 
-Use one UTF-8 CSV per comparable panel. Include a unique `candidate_id`, initial SEC monomer percentage (`sec_monomer_pct`, 0–100) and aggregation onset in °C (`tagg_C`). The first thermal transition (`tm1_C`) is optional. The runner needs Python 3.11+ in its execution environment and uses only the standard library. Client permissions and file access vary. [Setup, privacy and troubleshooting](docs/DESKTOP.md) · [SHA-256 checksums](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v0.14.1/SHA256SUMS.txt)
+Use one UTF-8 CSV per comparable panel. Include a unique `candidate_id`, initial SEC monomer percentage (`sec_monomer_pct`, 0–100) and aggregation onset in °C (`tagg_C`). The first thermal transition (`tm1_C`) is optional. The runner needs Python 3.11+ in its execution environment and uses only the standard library. Client permissions and file access vary. [Setup, privacy and troubleshooting](docs/DESKTOP.md) · [SHA-256 checksums](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v1.0.0/SHA256SUMS.txt)
 
-## v0.14.0 · What changed the second pick?
+### Run the published measurements
+
+Download [mAb-scFvbiAb.csv](examples/mAb-scFvbiAb.csv) and the CLI above. The CSV contains initial measurements only. It is adapted from [Condado-Morales et al., Dataset S2](https://doi.org/10.1080/19420862.2024.2403156) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Use your own approved measurements for commercial work.
+
+~~~bash
+python triage.pyz mAb-scFvbiAb.csv
+~~~
+
+The report selects **Var34 and Var33**. Compare them with the reference pair, Var31 and Var30. The latter two started with more monomer and higher aggregation onset, but their first thermal transitions were 54.23 and 49.58 °C. Var34 and Var33 reached 66.89 and 66.24 °C. This contrast explains why adjusting the original weights alone could not recover the better pair.
+
+[Data companion](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v1.0.0/Antibody-Triage-data-v1.0.0.zip) · [Source register, transformations and reuse conditions](docs/DATA.md) · [Detailed numerical methods](docs/THERMAL.md)
+
+Use the companion to run 11 panels covering 73 variants and compare the generated reports with the archived decisions. Open the follow-up table only after making a selection. A useful second exercise is the TNF panel. Only Var27 qualifies, so one slot stays empty.
+
+For a source-level check, install the research dependencies and `pypdf==7.4.2`, set `AB_RAW` to the source collection, and run `python -m unittest research.v014.test_sources`. The optional adapters check the source digests. No PDF reader is required for the desktop packages.
+
+## How thermal priority changed the shortlist
 
 **At a budget of two, thermal priority increased the mean one-year monomer area by 11.61 percentage points at 40 °C across four panels.** The same comparison at 30 °C gave +1.67 points. Each panel has equal weight. The four panels include a control group and come from one retrospective study.
 
@@ -36,7 +60,9 @@ Two candidates had higher initial purity and aggregation onset than both alterna
 
 The benchmark compares a rule using the first thermal transition (Tm1) with Bayesian regression, a hierarchical model, a Gaussian process and a small Bayesian neural network. When the two motivating formats were held out together, all four models recovered the same improved pairs at 40 °C with Tm1. None recovered the larger improvement from SEC and Tagg alone under the primary settings.
 
-![Retrospective comparison of the reference and thermal priority rules across four panels](docs/thermal_summary.svg)
+### What repeated measurements added
+
+Among 160 GDPa4 triplicates, the median within-candidate Tm1 range was 0.12 °C, but the maximum was 6 °C. Two ranges crossed the 60 °C boundary. Each triplicate came from a single plate, so these ranges cannot establish between-plate reproducibility. This is why an ambiguous thermal band triggers a common SEC and Tagg ranking for the panel. The tool never looks up or imputes a missing Tm1.
 
 Initial size-exclusion chromatography (SEC) captures purity. Aggregation onset (Tagg) describes when aggregation starts under thermal stress. Neither directly measures later fragmentation. The first thermal transition can flag a different liability. In the first panel, fragments accounted for 13.05 points and soluble aggregates for 2.67 points of the 15.72-point shortfall. These are relative chromatogram areas. They cannot identify a causal cleavage mechanism or absolute mass recovery.
 

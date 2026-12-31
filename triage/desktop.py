@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import auto
 
-VERSION = "0.14.1"
+VERSION = "1.0.0"
 HOME = Path.home() / "AntibodyTriage"
 DEMO = """candidate_id,sec_monomer_pct,tagg_C,tm1_C
 Lead-A,99.6,70,53|54|55

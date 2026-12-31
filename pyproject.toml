@@ -1,6 +1,6 @@
 [project]
 name = "bispecific-antibody-mcdm-triage"
-version = "0.14.1"
+version = "1.0.0"
 description = "Evidence audit and retrospective decision support for bispecific antibodies"
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -8,6 +8,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+source-audit = ["pypdf==7.4.2"]
 supplement = ["Pillow>=11"]
 columnar = ["polars"]
 tracking = ["mlflow-skinny","sqlalchemy","alembic","pandas"]

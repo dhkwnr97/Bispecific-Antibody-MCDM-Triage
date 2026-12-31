@@ -295,7 +295,7 @@ def run(source, out=None, budget=2):
     else:
         out = output_path(out, source)
         out.mkdir(parents=True, exist_ok=False)
-    result.update(input_sha256=digest, policy="thermal-priority-1", version="0.14.1")
+    result.update(input_sha256=digest, policy="thermal-priority-1", version="1.0.0")
     (out / "report.html").write_text(report(result), encoding="utf8")
     save(out / "decisions.csv", result["rows"], exclusive=True)
     result.update(
