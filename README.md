@@ -1,10 +1,37 @@
 # Bispecific Antibody MCDM Triage
 
-**Which bispecific antibodies should get the next two experiments?** Screen a CSV against an explicit set of requirements, inspect missing evidence and rank only the candidates that qualify. The long-term research question is whether accounting for measurement uncertainty improves selection over simpler rules at the same budget across independent studies.
+**Which two antibodies would you advance, and could measurement variation change the shortlist?** Give the tool one CSV of comparable candidates. It screens the panel, ranks qualifiers and explains each selection in a local HTML report.
+
+## Research preview · What changed the second pick?
+
+Two candidates had higher initial purity and aggregation onset than both alternatives, yet gave the lowest mean monomer area of the six possible pairs after storage. No adjustment of positive weights could reverse that ordering. **Excess fragment area accounted for 83% of the gap from a random pair** in this panel.
+
+The benchmark compares a rule using the first thermal transition (Tm1) with Bayesian regression, a hierarchical model, a Gaussian process and a small Bayesian neural network. When the two motivating formats were held out together, all four models recovered the same improved pairs at 40 °C with Tm1. None recovered the larger improvement from SEC and Tagg alone under the primary settings.
+
+![Retrospective comparison of the reference and thermal priority rules across four panels](docs/thermal_summary.svg)
+
+The two gains are exploratory. Sorting by Tm1 alone matched both gains but changed the other two shortlists. The rule was designed after inspecting this study, so the held-out fits do not establish independent validation.
+
+### Try the automatic workflow
+
+Run from the repository root with Python 3.13. The automatic command uses only the standard library.
+
+~~~bash
+python -m triage.auto examples/thermal.csv
+~~~
+
+Open the printed report path. The [synthetic example](examples/thermal.csv) selects Lead-B and Lead-C. Lead-B remains selected throughout the supplied ranges. Lead-D can replace Lead-C. The report includes a CSV decision table and a JSON record in the same directory.
+
+For your own panel, provide `candidate_id`, `sec_monomer_pct` and `tagg_C`. Add `tm1_C` when measured. Separate repeats with `|` in one cell. The tool uses measured Tm1 only when all possible qualifiers have an unambiguous band. Otherwise it falls back to the reference for the entire panel and explains why. No model selection, sequence lookup or configuration file is required.
+
+[Read the methods and limits](docs/THERMAL.md) · [Review every comparison](docs/thermal/transfer.csv) · [Check predictive uncertainty](docs/thermal/contrast.csv) · [Inspect the code](research/v014/transfer.py)
+
+<details>
+<summary>Earlier reference study · v0.13.1</summary>
 
 ## Does ranking beat a single measurement? · v0.13.1
 
-**The primary five-candidate panel gives no evidence of an advantage over SEC alone.** Both methods choose Var27. At 40 °C the selection exceeds a uniform one-slot draw by 2.06 percentage points in expected monomer area after a year. Screening accounts for the entire difference.
+The primary five-candidate panel leaves one qualifier. Both methods choose Var27. At 40 °C the selection exceeds a uniform one-slot draw by 2.06 percentage points in expected monomer area after a year. Screening accounts for the entire difference.
 
 A second panel exposes a failure. Among four eligible mAb-scFvbiAb candidates, all three rankings choose the lowest-performing pair, 15.72 percentage points below the uniform expectation. The analysis keeps both findings visible.
 
@@ -13,6 +40,8 @@ A second panel exposes a failure. Among four eligible mAb-scFvbiAb candidates, a
 ~~~bash
 python -m triage.benchmark --out local/benchmark
 ~~~
+
+</details>
 
 ## One-year stability audit · v0.13.0
 
