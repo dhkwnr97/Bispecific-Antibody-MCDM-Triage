@@ -2,6 +2,22 @@
 
 **Which two antibodies would you advance, and could measurement variation change the shortlist?** Give the tool one CSV of comparable candidates. It screens the panel, ranks qualifiers and explains each selection in a local HTML report.
 
+## Start here · v0.14.1
+
+Try [example.csv](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v0.14.1/example.csv) first. Choose the file for your app **once**. The same screening code runs in every package. There is no model menu.
+
+| Where you work | Download | First step |
+|---|---|---|
+| ChatGPT with plugin import, Codex or Claude Code | [antibody-triage.zip](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v0.14.1/antibody-triage.zip) | In ChatGPT web, open Plugins and choose Add ZIP file if available. For coding clients see the [setup guide](docs/DESKTOP.md). |
+| Claude Desktop | [antibody-triage.mcpb](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v0.14.1/antibody-triage.mcpb) | Install the extension, choose a dedicated folder and put the CSV there. |
+| Terminal or local MCP client | [triage.pyz](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v0.14.1/triage.pyz) | Run `python triage.pyz --demo` in the download directory. |
+
+> Use Antibody Triage on example.csv. Pick two candidates, explain whether the second pick could change, and give me the report and decision table.
+
+**Expected answer** · Lead-B and Lead-C. The supplied measurement ranges allow Lead-D to replace Lead-C. Open `report.html` for the explanation, `decisions.csv` for every candidate and `COMPLETE.json` for the decision record and file hashes.
+
+Use one UTF-8 CSV per comparable panel. Include a unique `candidate_id`, initial SEC monomer percentage (`sec_monomer_pct`, 0–100) and aggregation onset in °C (`tagg_C`). The first thermal transition (`tm1_C`) is optional. The runner needs Python 3.11+ in its execution environment and uses only the standard library. Client permissions and file access vary. [Setup, privacy and troubleshooting](docs/DESKTOP.md) · [SHA-256 checksums](https://github.com/dhkwnr97/Bispecific-Antibody-MCDM-Triage/releases/download/v0.14.1/SHA256SUMS.txt)
+
 ## v0.14.0 · What changed the second pick?
 
 **At a budget of two, thermal priority increased the mean one-year monomer area by 11.61 percentage points at 40 °C across four panels.** The same comparison at 30 °C gave +1.67 points. Each panel has equal weight. The four panels include a control group and come from one retrospective study.
